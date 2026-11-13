@@ -1,6 +1,4 @@
-"use client";
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogPanel,
@@ -19,6 +17,7 @@ import {
   CursorArrowRaysIcon,
   FingerPrintIcon,
   SquaresPlusIcon,
+  UserCircleIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import {
@@ -65,8 +64,15 @@ const callsToAction = [
   { name: "Contact sales", href: "#", icon: PhoneIcon },
 ];
 
+
 export default function Header() {
+  const [showModal, setShowModal] = useState(false);
+  
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+   
+  const [user, setUser] = useState(() =>
+    JSON.parse(localStorage.getItem("user") || "null")
+  )
 
   return (
     <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
@@ -170,20 +176,23 @@ export default function Header() {
           >
             Marketplace
           </Link>
-          <a
-            href="#"
-            className="text-sm/6 font-semibold text-gray-900 dark:text-white"
-          >
-            Company
-          </a>
+         
         </PopoverGroup>
         <div className="hidden lg:flex lg:flex-1 lg:justify-end">
-          <Link
-            to="/login"
-            className="text-sm/6 font-semibold text-gray-900 dark:text-white"
-          >
-            Log in <span aria-hidden="true">&rarr;</span>
-          </Link>
+          {user ? (
+            <Link
+              to="/"
+              className="flex items-center gap-x-2 text-sm/6 font-semibold text-gray-900 dark:text-white"
+              onClick={() => {setShowModal(!showModal)}}
+            >
+              <UserCircleIcon aria-hidden="true" className="size-6" />
+              {user.firstname}
+            </Link>
+          ) : (
+            <Link to="/login" className="text-sm/6 font-semibold text-gray-900 dark:text-white">
+              Log in <span aria-hidden="true">&rarr;</span>
+            </Link>
+          )}
         </div>
       </nav>
       <Dialog
@@ -246,26 +255,30 @@ export default function Header() {
                 >
                   About
                 </Link>
-                <a
-                  href="#"
-                  className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5"
+                <Link
+                  to="/marketplace"
+                  className="text-sm/6 font-semibold text-gray-900 dark:text-white"
                 >
                   Marketplace
-                </a>
-                <a
-                  href="#"
-                  className="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5"
-                >
-                  Company
-                </a>
+                </Link>
               </div>
               <div className="py-6">
-                <Link
-                  to="/login"
-                  className="-mx-3 block rounded-lg px-3 py-2.5 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5"
+                {user ? (
+                  <Link
+                  to="/"
+                  className="-mx-3 flex items-center gap-x-2 rounded-lg px-3 py-2.5 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5"
                 >
-                  Log in
+                  <UserCircleIcon aria-hidden="true" className="size-6" />
+                  {user.firstname}
                 </Link>
+                ) : (
+                  <Link
+                    to="/login"
+                    className="-mx-3 block rounded-lg px-3 py-2.5 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5"
+                  >
+                    Log in
+                  </Link>
+                )}
               </div>
             </div>
           </div>
