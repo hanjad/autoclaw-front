@@ -1,11 +1,77 @@
+import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
-import productsData from "../assets/products.json";
 import Header from "../components/Header";
-import { Link } from "react-router-dom";
+import api from "../api";
 
-const Products = ({ quantity }) => {
-  if (!quantity) quantity = productsData.products.length;
-  const products = productsData.products.slice(0, quantity) || [];
+const fieldCls =
+  "rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
+
+// Full catalogue page (the home page uses sections/Products.jsx)
+const Products = () => {
+  const [products, setProducts] = useState([]);
+  const [meta, setMeta] = useState({ current_page: 1, last_page: 1 });
+  const [categories, setCategories] = useState([]);
+  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState({
+    q: "",
+    category: "",
+    sort: "newest",
+    page: 1,
+  });
+
+  // Categories for the filter dropdown
+  useEffect(() => {
+    api
+      .get("/api/products/categories")
+      .then((res) => setCategories(res.data.categories))
+      .catch(() => {});
+  }, []);
+
+  // Debounce the search box
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setFilters((f) => (f.q === search ? f : { ...f, q: search, page: 1 }));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  // Load products
+  useEffect(() => {
+    const controller = new AbortController();
+    setStatus("loading");
+
+    const params = {
+      per_page: 20,
+      q: filters.q || undefined,
+      category: filters.category || undefined,
+      sort: filters.sort,
+      page: filters.page,
+    };
+
+    api
+      .get("/api/products", { params, signal: controller.signal })
+      .then((res) => {
+        setProducts(res.data.data);
+        setMeta(res.data.meta);
+        setStatus("ready");
+      })
+      .catch((err) => {
+        if (err.code === "ERR_CANCELED") return;
+        console.error("Could not load products", err);
+        setStatus("error");
+      });
+
+    return () => controller.abort();
+  }, [filters]);
+
+  const setFilter = (key, value) =>
+    setFilters((f) => ({ ...f, [key]: value, page: 1 }));
+
+  const goToPage = (page) => {
+    setFilters((f) => ({ ...f, page }));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <>
@@ -22,39 +88,83 @@ const Products = ({ quantity }) => {
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-          {products.map(
-            ({
-              id,
-              name,
-              product_image,
-              initial_price,
-              selling_price,
-              desc,
-              merchant,
-              verified,
-            }) => (
-              <ProductCard
-                key={id}
-                name={name}
-                id={id}
-                product_image={product_image}
-                initial_price={initial_price}
-                selling_price={selling_price}
-                desc={desc}
-                merchant={merchant}
-                verified={verified}
-              />
-            ),
-          )}
+        <div className="flex w-full max-w-4xl flex-col gap-3 px-4 sm:flex-row">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search parts, brands..."
+            className={`${fieldCls} flex-1`}
+          />
+          <select
+            value={filters.category}
+            onChange={(e) => setFilter("category", e.target.value)}
+            className={fieldCls}
+          >
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <select
+            value={filters.sort}
+            onChange={(e) => setFilter("sort", e.target.value)}
+            className={fieldCls}
+          >
+            <option value="newest">Newest</option>
+            <option value="price_asc">Price: low to high</option>
+            <option value="price_desc">Price: high to low</option>
+          </select>
         </div>
 
-        <Link
-          to="/products"  
-          className="inline-block bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded m-3 mt-6"
-        >
-          View more 👉
-        </Link>
+        {status === "loading" && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">Loading products...</p>
+        )}
+
+        {status === "error" && (
+          <p className="text-sm text-rose-600">
+            Could not load products. Please try again.
+          </p>
+        )}
+
+        {status === "ready" && products.length === 0 && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            No products found.
+          </p>
+        )}
+
+        {status === "ready" && products.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+            {products.map((p) => (
+              <ProductCard key={p.id} {...p} />
+            ))}
+          </div>
+        )}
+
+        {meta.last_page > 1 && (
+          <div className="flex items-center gap-4 text-sm">
+            <button
+              onClick={() => goToPage(meta.current_page - 1)}
+              disabled={meta.current_page <= 1}
+              className="rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-1 disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span className="text-gray-600 dark:text-gray-400">
+              Page {meta.current_page} of {meta.last_page}
+            </span>
+            <button
+              onClick={() => goToPage(meta.current_page + 1)}
+              disabled={meta.current_page >= meta.last_page}
+              className="rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-1 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        )}
+
       </section>
     </>
   );

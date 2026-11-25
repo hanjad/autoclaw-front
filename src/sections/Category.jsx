@@ -1,16 +1,18 @@
+import { useEffect, useState } from "react";
 import CategoryCard from "../components/CategoryCard";
-import products from "../assets/products.json";
+import api from "../api";
 
 const Category = () => {
-  const allCategories = products.products.map((product) => ({
-    name: product.category,
-    id: product.id,
-  }));
+  const [categories, setCategories] = useState([]);
 
-  const categories = allCategories.filter(
-    (value, index, self) =>
-      index === self.findIndex((t) => t.name === value.name),
-  );
+  useEffect(() => {
+    api
+      .get("/api/products/categories")
+      .then((res) => setCategories(res.data.categories))
+      .catch((err) => console.error("Could not load categories", err));
+  }, []);
+
+  if (categories.length === 0) return null;
 
   return (
     <section className="space-y-8 mt-5">
@@ -24,11 +26,11 @@ const Category = () => {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5 ">
-        {categories.map((category) => (
+        {categories.map((name) => (
           <CategoryCard
             className="skill-item text-center p-4 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white cursor-pointer transition duration-200 hover:scale-105 hover:border-indigo-500 hover:ring-1 hover:ring-indigo-200 dark:hover:border-indigo-400 dark:hover:ring-indigo-500"
-            key={category.id}
-            name={category.name}
+            key={name}
+            name={name}
           />
         ))}
       </div>

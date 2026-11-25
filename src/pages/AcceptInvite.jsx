@@ -1,0 +1,144 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import api from "../api";
+
+const inputCls =
+  "w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
+
+const AcceptInvite = () => {
+  const [params] = useSearchParams();
+  const token = params.get("token");
+  const navigate = useNavigate();
+
+  const [status, setStatus] = useState("loading"); // loading | valid | invalid
+  const [email, setEmail] = useState("");
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({
+    firstname: "",
+    surname: "",
+    phone: "",
+    password: "",
+    password_confirmation: "",
+  });
+
+  useEffect(() => {
+    if (!token) {
+      setStatus("invalid");
+      return;
+    }
+    api
+      .get(`/api/admin/invites/check/${encodeURIComponent(token)}`)
+      .then((res) => {
+        setEmail(res.data.email);
+        setStatus("valid");
+      })
+      .catch(() => setStatus("invalid"));
+  }, [token]);
+
+  const onChange = (e) =>
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setErrors({});
+    try {
+      const res = await api.post("/api/admin/invites/accept", {
+        token,
+        ...form,
+      });
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+      toast.success("Admin account created");
+      navigate("/admin/dashboard");
+    } catch (err) {
+      const data = err.response?.data;
+      if (err.response?.status === 422) setErrors(data.errors || {});
+      else toast.error(data?.message || "Something went wrong");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-gray-500">
+        Checking invite...
+      </div>
+    );
+  }
+
+  if (status === "invalid") {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-2 px-4 text-center">
+        <h1 className="text-2xl font-semibold">Invite not valid</h1>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          This link is invalid, expired, or already used. Ask an admin to send
+          you a new one.
+        </p>
+      </div>
+    );
+  }
+
+  const fields = [
+    { name: "firstname", label: "First name", type: "text" },
+    { name: "surname", label: "Surname", type: "text" },
+    { name: "phone", label: "Phone", type: "tel" },
+    { name: "password", label: "Password", type: "password" },
+    { name: "password_confirmation", label: "Confirm password", type: "password" },
+  ];
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4 py-10">
+      <form
+        onSubmit={onSubmit}
+        className="w-full max-w-md space-y-4 rounded-3xl border-2 border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 shadow-sm"
+      >
+        <div>
+          <h1 className="text-2xl font-semibold">Accept admin invite</h1>
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            Setting up the admin account for{" "}
+            <span className="font-medium">{email}</span>
+          </p>
+        </div>
+
+        {fields.map(({ name, label, type }) => (
+          <div key={name}>
+            <label htmlFor={name} className="mb-1 block text-sm font-medium">
+              {label}
+            </label>
+            <input
+              id={name}
+              name={name}
+              type={type}
+              value={form[name]}
+              onChange={onChange}
+              required
+              className={inputCls}
+            />
+            {errors[name] && (
+              <p className="mt-1 text-xs text-rose-600">{errors[name][0]}</p>
+            )}
+          </div>
+        ))}
+
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          Password: 8+ characters with upper and lower case, a number and one of
+          @$!%*?&
+        </p>
+
+        <button
+          type="submit"
+          disabled={busy}
+          className="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-2"
+        >
+          {busy ? "Creating..." : "Create admin account"}
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export default AcceptInvite;

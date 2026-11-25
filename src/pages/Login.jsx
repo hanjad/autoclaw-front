@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 
 export default function Login() {
   const navigate = useNavigate();
-  const API_BASE_URL = import.meta.env.REACT_APP_API_URL || "http://autoclaw-back.test";
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://autoclaw-back.test";
   const [showPassword, setShowPassword] = useState(false);
   let currentStatus = null;
   // State to hold form data

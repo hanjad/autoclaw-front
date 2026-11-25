@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 export default function Register() {
   const navigate = useNavigate();
   const API_BASE_URL =
-    import.meta.env.REACT_APP_API_URL || "http://autoclaw-back.test";
+    import.meta.env.VITE_API_URL || "http://autoclaw-back.test";
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);

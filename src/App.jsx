@@ -6,9 +6,12 @@ import Register from "./pages/Register";
 import Products from "./pages/Products";
 import VerifyEmail from "./pages/VerifyEmail";
 import ProductDetail from "./pages/ProductDetail";
+import AcceptInvite from "./pages/AcceptInvite";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import AdminDashboard from "./pages/Admin/Dashboard";
+import AdminInvites from "./pages/Admin/Invites";
 import VendorDashboard from "./pages/Vendor/Dashboard";
+import VendorProducts from "./pages/Vendor/ManageProducts";
 import { Toaster } from "react-hot-toast";
 
 function App() {
@@ -32,7 +35,10 @@ function App() {
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/invites" element={<AdminInvites />} />
+          <Route path="/admin/accept-invite" element={<AcceptInvite />} />
           <Route path="/vendor/dashboard" element={<VendorDashboard />} />
+          <Route path="/vendor/products" element={<VendorProducts />} />
         </Routes>
       </BrowserRouter>
     </div>
