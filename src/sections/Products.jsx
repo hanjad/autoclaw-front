@@ -5,12 +5,14 @@ import api from "../api";
 
 // Home-page preview: the latest `quantity` products from the API
 const Products = ({ quantity = 8 }) => {
-  const [products, setProducts] = useState([]);
-  const [status, setStatus] = useState("loading"); // loading | ready | error
+  // The answer for one `quantity`; while it doesn't match we are loading
+  const [result, setResult] = useState({ quantity: null, products: [], failed: false });
+  const status =
+    result.quantity !== quantity ? "loading" : result.failed ? "error" : "ready";
+  const products = result.products;
 
   useEffect(() => {
     const controller = new AbortController();
-    setStatus("loading");
 
     api
       .get("/api/products", {
@@ -18,13 +20,12 @@ const Products = ({ quantity = 8 }) => {
         signal: controller.signal,
       })
       .then((res) => {
-        setProducts(res.data.data);
-        setStatus("ready");
+        setResult({ quantity, products: res.data.data, failed: false });
       })
       .catch((err) => {
         if (err.code === "ERR_CANCELED") return;
         console.error("Could not load products", err);
-        setStatus("error");
+        setResult({ quantity, products: [], failed: true });
       });
 
     return () => controller.abort();

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../api";
+import { setAuth } from "../authStorage";
 
 const inputCls =
   "w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
@@ -49,8 +50,7 @@ const AcceptInvite = () => {
         token,
         ...form,
       });
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));
+      setAuth(res.data.token, res.data.user);
       toast.success("Admin account created");
       navigate("/admin/dashboard");
     } catch (err) {

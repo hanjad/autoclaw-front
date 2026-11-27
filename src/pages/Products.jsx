@@ -8,10 +8,7 @@ const fieldCls =
 
 // Full catalogue page (the home page uses sections/Products.jsx)
 const Products = () => {
-  const [products, setProducts] = useState([]);
-  const [meta, setMeta] = useState({ current_page: 1, last_page: 1 });
   const [categories, setCategories] = useState([]);
-  const [status, setStatus] = useState("loading"); // loading | ready | error
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({
     q: "",
@@ -19,6 +16,17 @@ const Products = () => {
     sort: "newest",
     page: 1,
   });
+
+  // The answer for one set of filters. While it doesn't match the current filters we are loading.
+  const [result, setResult] = useState({
+    filters: null,
+    products: [],
+    meta: { current_page: 1, last_page: 1 },
+    failed: false,
+  });
+  const loading = result.filters !== filters;
+  const status = loading ? "loading" : result.failed ? "error" : "ready";
+  const { products, meta } = result;
 
   // Categories for the filter dropdown
   useEffect(() => {
@@ -39,7 +47,6 @@ const Products = () => {
   // Load products
   useEffect(() => {
     const controller = new AbortController();
-    setStatus("loading");
 
     const params = {
       per_page: 20,
@@ -52,14 +59,22 @@ const Products = () => {
     api
       .get("/api/products", { params, signal: controller.signal })
       .then((res) => {
-        setProducts(res.data.data);
-        setMeta(res.data.meta);
-        setStatus("ready");
+        setResult({
+          filters,
+          products: res.data.data,
+          meta: res.data.meta,
+          failed: false,
+        });
       })
       .catch((err) => {
         if (err.code === "ERR_CANCELED") return;
         console.error("Could not load products", err);
-        setStatus("error");
+        setResult({
+          filters,
+          products: [],
+          meta: { current_page: 1, last_page: 1 },
+          failed: true,
+        });
       });
 
     return () => controller.abort();

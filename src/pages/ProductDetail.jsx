@@ -1,35 +1,44 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import clsx from "clsx";
+import toast from "react-hot-toast";
+import useCart from "../context/useCart";
 import Header from "../components/Header";
 import Placeholder from "../assets/images/products/dummy_product.png";
 import api from "../api";
 
 const ProductDetail = () => {
   const { id } = useParams();
-  const [product, setProduct] = useState(null);
-  const [status, setStatus] = useState("loading"); // loading | ready | notfound | error
+  // The answer for one product id; while it doesn't match the current id we are loading
+  const [result, setResult] = useState({ id: null, product: null, status: "loading" });
+  const status = result.id === id ? result.status : "loading";
+  const product = result.id === id ? result.product : null;
+  const { items, addItem } = useCart();
 
   useEffect(() => {
     let active = true;
-    setStatus("loading");
 
     api
       .get(`/api/products/${id}`)
       .then((res) => {
         if (!active) return;
-        setProduct(res.data.data);
-        setStatus("ready");
+        setResult({ id, product: res.data.data, status: "ready" });
       })
       .catch((err) => {
         if (!active) return;
-        setStatus(err.response?.status === 404 ? "notfound" : "error");
+        setResult({
+          id,
+          product: null,
+          status: err.response?.status === 404 ? "notfound" : "error",
+        });
       });
 
     return () => {
       active = false;
     };
   }, [id]);
+
+  const inCart = product ? (items.find((i) => i.id === product.id)?.quantity ?? 0) : 0;
 
   const discount =
     product && product.initial_price > product.selling_price
@@ -142,6 +151,34 @@ const ProductDetail = () => {
               >
                 {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
               </p>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  disabled={product.is_own || product.stock === 0 || inCart >= product.stock}
+                  onClick={() => {
+                    addItem(product);
+                    toast.success("Added to cart");
+                  }}
+                  className="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {product.is_own
+                    ? "This is your own product"
+                    : product.stock === 0
+                    ? "Out of stock"
+                    : inCart >= product.stock
+                      ? "All available units in cart"
+                      : "Add to cart"}
+                </button>
+                {inCart > 0 && (
+                  <Link
+                    to="/cart"
+                    className="text-sm text-indigo-600 hover:underline dark:text-indigo-400"
+                  >
+                    View cart ({inCart})
+                  </Link>
+                )}
+              </div>
 
               <p className="leading-7 text-gray-700 dark:text-gray-300">{product.desc}</p>
             </div>

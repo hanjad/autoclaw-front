@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
 import toast from "react-hot-toast";
 
 export default function VerifyEmail() {
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://autoclaw-back.test";
   const [SearchParams] = useSearchParams();
   const [errors, setErrors] = useState({});
   const [msg, setMsg] = useState("");
@@ -21,7 +20,7 @@ export default function VerifyEmail() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post(`${API_BASE_URL}/api/verify`, {
+      const response = await api.post("/api/verify", {
         email,
         token,
       });
@@ -36,13 +35,9 @@ export default function VerifyEmail() {
   const resendVerification = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post(
-        `${API_BASE_URL}/api/resend-verification`,
-        {
-          email,
-        },
-      );
-      console.log(response.data);
+      const response = await api.post("/api/resend-verification", {
+        email,
+      });
       toast.success(response.data.message);
     } catch (error) {
       console.error(error?.response);
@@ -50,8 +45,6 @@ export default function VerifyEmail() {
       setMsg(error?.response?.data?.message || "An error occurred");
     }
   };
-
-  console.log(errors);
 
   return (
     <>

@@ -12,6 +12,10 @@ import AdminDashboard from "./pages/Admin/Dashboard";
 import AdminInvites from "./pages/Admin/Invites";
 import VendorDashboard from "./pages/Vendor/Dashboard";
 import VendorProducts from "./pages/Vendor/ManageProducts";
+import AdminShops from "./pages/Admin/Shops";
+import VendorShop from "./pages/Vendor/Shop";
+import Cart from "./pages/Cart";
+import CartProvider from "./context/CartProvider";
 import { Toaster } from "react-hot-toast";
 
 function App() {
@@ -25,6 +29,7 @@ function App() {
         }} 
       />
       <BrowserRouter>
+        <CartProvider>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -34,12 +39,16 @@ function App() {
           <Route path="/products" element={<Products />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/cart" element={<Cart />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/invites" element={<AdminInvites />} />
+          <Route path="/admin/shops" element={<AdminShops />} />
           <Route path="/admin/accept-invite" element={<AcceptInvite />} />
           <Route path="/vendor/dashboard" element={<VendorDashboard />} />
           <Route path="/vendor/products" element={<VendorProducts />} />
+          <Route path="/vendor/shop" element={<VendorShop />} />
         </Routes>
+        </CartProvider>
       </BrowserRouter>
     </div>
   );

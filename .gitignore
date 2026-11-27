@@ -23,3 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 .env
+# Environment files (keep the examples)
+.env
+.env.*
+!.env.example
+!.env.production.example

@@ -1,14 +1,12 @@
 import { useState } from "react";
 import Header from "../components/Header";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import toast from "react-hot-toast";
 
 export default function Register() {
   const navigate = useNavigate();
-  const API_BASE_URL =
-    import.meta.env.VITE_API_URL || "http://autoclaw-back.test";
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -38,20 +36,24 @@ export default function Register() {
     setIsLoading(true);
     setErrors({});
     try {
-      const res = await axios.post(`${API_BASE_URL}/api/register`, formData);
+      const res = await api.post("/api/register", formData);
       toast.success(
         "Registration successful! Please check your email for verification.",
       );
       if (res.status === 200 || res.status === 201) {
         navigate("/login");
       }
-    } catch (errors) {
-      setErrors(errors?.response?.data?.errors);
-      toast.error("Registration failed. Please check the form for errors.");
+    } catch (error) {
+      const fieldErrors = error?.response?.data?.errors;
+      setErrors(fieldErrors && typeof fieldErrors === "object" ? fieldErrors : {});
+      toast.error(
+        error?.response?.status === 422
+          ? "Registration failed. Please check the form for errors."
+          : error?.response?.data?.message || "Something went wrong. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
-    console.table(errors);
   };
   return (
     <>

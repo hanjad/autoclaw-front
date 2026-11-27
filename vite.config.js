@@ -7,8 +7,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
+    // Fail loudly if 5173 is taken instead of silently moving to another port
     strictPort: true,
     host: true,
   },
+  build: {
+    sourcemap: false,
+  },
 });
-
