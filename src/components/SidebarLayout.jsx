@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import {
   ArrowLeftIcon,
@@ -41,24 +41,41 @@ function SidebarLayout({ children }) {
   const user = useAuthUser();
   const logout = useLogout();
   const [open, setOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    window.matchMedia("(max-width: 639px)").matches,
+  );
+  const openerRef = useRef(null);
 
   const items = NAV[user?.role] || [];
   const fullName = user ? [user.firstname, user.surname].filter(Boolean).join(" ") : "";
+
+  const closeDrawer = useCallback(() => {
+    setOpen(false);
+    if (isMobile) openerRef.current?.focus();
+  }, [isMobile]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 639px)");
+    const updateIsMobile = () => setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener("change", updateIsMobile);
+    return () => mediaQuery.removeEventListener("change", updateIsMobile);
+  }, []);
 
   // Escape closes the mobile drawer
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") closeDrawer();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [closeDrawer, open]);
 
   return (
     <>
       <header className="flex items-center gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-800 sm:hidden">
         <button
+          ref={openerRef}
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
@@ -73,13 +90,14 @@ function SidebarLayout({ children }) {
       {open && (
         <div
           className="fixed inset-0 z-30 bg-black/40 sm:hidden"
-          onClick={() => setOpen(false)}
+          onClick={closeDrawer}
           aria-hidden="true"
         />
       )}
 
       <aside
         aria-label="Dashboard menu"
+        inert={isMobile && !open}
         className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-e border-gray-200 bg-white transition-transform dark:border-gray-800 dark:bg-gray-900 sm:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
@@ -90,7 +108,7 @@ function SidebarLayout({ children }) {
           </Link>
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={closeDrawer}
             aria-label="Close menu"
             className="rounded-md p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 sm:hidden"
           >
@@ -104,7 +122,7 @@ function SidebarLayout({ children }) {
               key={item.to}
               to={item.to}
               end={item.end}
-              onClick={() => setOpen(false)}
+              onClick={closeDrawer}
               className={linkCls}
             >
               <item.icon aria-hidden="true" className="size-5 flex-none" />

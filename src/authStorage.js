@@ -8,8 +8,18 @@ export const getToken = () => localStorage.getItem("token");
 export const getRawUser = () => localStorage.getItem("user");
 
 export const setAuth = (token, user) => {
-  localStorage.setItem("token", token);
-  localStorage.setItem("user", JSON.stringify(user));
+  try {
+    if (!token || !user) throw new Error("Missing auth data");
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
+  } catch {
+    try {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+    } catch {
+      /* ignore */
+    }
+  }
   notify();
 };
 

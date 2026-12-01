@@ -32,8 +32,10 @@ const TONES = {
 // A labelled input with its validation message
 const Field = ({ label, error, hint, children }) => (
   <div>
-    <label className="mb-1 block text-sm font-medium">{label}</label>
-    {children}
+    <label className="block">
+      <span className="mb-1 block text-sm font-medium">{label}</span>
+      {children}
+    </label>
     {hint && !error && <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{hint}</p>}
     {error && <p className="mt-1 text-xs text-rose-600">{error[0]}</p>}
   </div>
@@ -346,25 +348,41 @@ function SubmittedSummary({ shop }) {
 // ---------------------------------------------------------------- page
 export default function VendorShop() {
   const user = useRequireRole(["vendor"]);
-  const [state, setState] = useState({ loaded: false, shop: null });
+  const [state, setState] = useState({ loaded: false, shop: null, error: false, userId: null });
   const [reloadKey, setReloadKey] = useState(0);
 
   // Forms call this after saving to fetch the latest shop
-  const load = useCallback(() => setReloadKey((k) => k + 1), []);
+  const load = useCallback(() => {
+    const userId = user?.id;
+    setState((current) =>
+      current.userId === userId
+        ? { ...current, loaded: false, error: false }
+        : { loaded: false, shop: null, error: false, userId },
+    );
+    setReloadKey((k) => k + 1);
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user) return;
     let active = true;
+    const userId = user.id;
 
     api
       .get("/api/vendor/shop")
       .then((res) => {
-        if (active) setState({ loaded: true, shop: res.data.data });
+        if (active) setState({ loaded: true, shop: res.data.data, error: false, userId });
       })
       .catch((err) => {
         console.error(err);
         toast.error("Could not load your shop", { id: "load-shop" });
-        if (active) setState({ loaded: true, shop: null });
+        if (active) {
+          setState((current) => ({
+            loaded: true,
+            shop: current.userId === userId ? current.shop : null,
+            error: true,
+            userId,
+          }));
+        }
       });
 
     return () => {
@@ -374,7 +392,11 @@ export default function VendorShop() {
 
   if (!user) return null;
 
-  const { shop } = state;
+  const currentState =
+    state.userId === user.id
+      ? state
+      : { loaded: false, shop: null, error: false, userId: user.id };
+  const { shop } = currentState;
   const banner = shop ? BANNER[shop.verification_status] : null;
   const canSubmit = shop && ["unsubmitted", "rejected"].includes(shop.verification_status);
 
@@ -383,9 +405,18 @@ export default function VendorShop() {
       <div className="max-w-3xl space-y-10">
         <h1 className="text-2xl font-semibold">My shop</h1>
 
-        {!state.loaded && <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>}
+        {!currentState.loaded && <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>}
 
-        {state.loaded && !shop && (
+        {currentState.error && (
+          <div role="alert" className="space-y-2 text-sm text-rose-600">
+            <p>Could not load your shop. Please try again.</p>
+            <button type="button" onClick={load} className="font-medium underline">
+              Retry
+            </button>
+          </div>
+        )}
+
+        {currentState.loaded && !currentState.error && !shop && (
           <section className="space-y-4">
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Create your shop to start selling. You'll verify it in the next step.
@@ -394,7 +425,7 @@ export default function VendorShop() {
           </section>
         )}
 
-        {state.loaded && shop && (
+        {currentState.loaded && shop && (
           <>
             <section className={`rounded-xl border p-5 ${TONES[banner[0]]}`}>
               <h2 className="font-semibold">{banner[1]}</h2>

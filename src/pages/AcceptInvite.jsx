@@ -15,6 +15,7 @@ const AcceptInvite = () => {
   const [status, setStatus] = useState("loading"); // loading | valid | invalid
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState({});
+  const [responseError, setResponseError] = useState("");
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
     firstname: "",
@@ -45,12 +46,29 @@ const AcceptInvite = () => {
     e.preventDefault();
     setBusy(true);
     setErrors({});
+    setResponseError("");
     try {
       const res = await api.post("/api/admin/invites/accept", {
         token,
         ...form,
       });
-      setAuth(res.data.token, res.data.user);
+
+      const authToken = res?.data?.token;
+      const user = res?.data?.user;
+      if (
+        typeof authToken !== "string" ||
+        authToken.trim() === "" ||
+        !user ||
+        typeof user !== "object" ||
+        user.role !== "admin"
+      ) {
+        setResponseError(
+          "The invite could not be completed because the server returned invalid account data."
+        );
+        return;
+      }
+
+      setAuth(authToken, user);
       toast.success("Admin account created");
       navigate("/admin/dashboard");
     } catch (err) {
@@ -103,6 +121,15 @@ const AcceptInvite = () => {
             <span className="font-medium">{email}</span>
           </p>
         </div>
+
+        {responseError && (
+          <p
+            role="alert"
+            className="rounded-lg bg-rose-50 dark:bg-rose-950/30 px-3 py-2 text-sm text-rose-700 dark:text-rose-300"
+          >
+            {responseError}
+          </p>
+        )}
 
         {fields.map(({ name, label, type }) => (
           <div key={name}>

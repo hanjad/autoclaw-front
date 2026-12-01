@@ -10,8 +10,18 @@ export default function useRequireRole(roles) {
   const allowed = Boolean(user && roles.includes(user.role));
 
   useEffect(() => {
-    if (!allowed) navigate("/login");
-  }, [allowed, navigate]);
+    if (!user) {
+      navigate("/login", { replace: true });
+    } else if (!allowed) {
+      const dashboard =
+        user.role === "admin"
+          ? "/admin/dashboard"
+          : user.role === "vendor"
+            ? "/vendor/dashboard"
+            : "/";
+      navigate(dashboard, { replace: true });
+    }
+  }, [allowed, navigate, user]);
 
   return allowed ? user : null;
 }

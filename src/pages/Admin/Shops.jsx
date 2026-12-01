@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import SidebarLayout from "../../components/SidebarLayout";
 import useRequireRole from "../../useRequireRole";
@@ -39,6 +39,11 @@ const fmt = (iso) =>
 // Documents sit behind an authenticated endpoint, so fetch them as a file and open that
 const openDocument = async (shopId, type) => {
   const win = window.open("", "_blank"); // opened right away so pop-up blockers allow it
+  if (!win) {
+    toast.error("Pop-up blocked. Please allow pop-ups to open the document.");
+    return;
+  }
+
   try {
     const res = await api.get(`/api/admin/shops/${shopId}/documents/${type}`, { responseType: "blob" });
     const url = URL.createObjectURL(res.data);
@@ -227,6 +232,7 @@ export default function AdminShops() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState(null);
+  const requestIdRef = useRef(0);
 
   // Debounce the search box
   useEffect(() => {
@@ -241,18 +247,24 @@ export default function AdminShops() {
   }, [search]);
 
   const load = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     try {
       const res = await api.get("/api/admin/shops", {
         params: { status, q: q || undefined, page, per_page: 15 },
       });
+      if (requestId !== requestIdRef.current) return;
+
+      const lastPage = res.data.meta.last_page;
+      if (lastPage >= 1 && page > lastPage) setPage(lastPage);
       setShops(res.data.data);
       setMeta(res.data.meta);
     } catch (err) {
+      if (requestId !== requestIdRef.current) return;
       console.error(err);
       toast.error("Could not load shops", { id: "load-shops" });
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) setLoading(false);
     }
   }, [status, q, page]);
 
