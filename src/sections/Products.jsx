@@ -58,13 +58,13 @@ const Products = ({ quantity = 8 }) => {
         </p>
       )}
 
-      {status === "ready" && products.length === 0 && (
+      {status === "ready" && products?.length === 0 && (
         <p className="text-sm text-gray-500 dark:text-gray-400">
           No products yet.
         </p>
       )}
 
-      {status === "ready" && products.length > 0 && (
+      {status === "ready" && products?.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {products.map((p) => (
             <ProductCard key={p.id} {...p} />
