@@ -267,6 +267,8 @@ export default function AdminShops() {
       if (requestId === requestIdRef.current) setLoading(false);
     }
   }, [status, q, page]);
+  const loadRef = useRef(load);
+  loadRef.current = load;
 
   useEffect(() => {
     if (user) load();
@@ -351,7 +353,7 @@ export default function AdminShops() {
                       shop={shop}
                       onDecided={() => {
                         setOpenId(null);
-                        load();
+                        loadRef.current();
                       }}
                     />
                   )}

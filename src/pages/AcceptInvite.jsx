@@ -68,7 +68,10 @@ const AcceptInvite = () => {
         return;
       }
 
-      setAuth(authToken, user);
+      if (!setAuth(authToken, user)) {
+        setResponseError("Could not save your login credentials on this device.");
+        return;
+      }
       toast.success("Admin account created");
       navigate("/admin/dashboard");
     } catch (err) {

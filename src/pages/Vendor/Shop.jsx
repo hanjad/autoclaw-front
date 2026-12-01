@@ -425,7 +425,7 @@ export default function VendorShop() {
           </section>
         )}
 
-        {currentState.loaded && shop && (
+        {shop && (
           <>
             <section className={`rounded-xl border p-5 ${TONES[banner[0]]}`}>
               <h2 className="font-semibold">{banner[1]}</h2>

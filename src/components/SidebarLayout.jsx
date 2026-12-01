@@ -42,7 +42,7 @@ function SidebarLayout({ children }) {
   const logout = useLogout();
   const [open, setOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(() =>
-    window.matchMedia("(max-width: 639px)").matches,
+    window.matchMedia("(max-width: 40rem)").matches,
   );
   const openerRef = useRef(null);
 
@@ -55,7 +55,7 @@ function SidebarLayout({ children }) {
   }, [isMobile]);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 639px)");
+    const mediaQuery = window.matchMedia("(max-width: 40rem)");
     const updateIsMobile = () => setIsMobile(mediaQuery.matches);
     mediaQuery.addEventListener("change", updateIsMobile);
     return () => mediaQuery.removeEventListener("change", updateIsMobile);

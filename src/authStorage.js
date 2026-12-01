@@ -19,8 +19,11 @@ export const setAuth = (token, user) => {
     } catch {
       /* ignore */
     }
+    notify();
+    return false;
   }
   notify();
+  return true;
 };
 
 export const clearAuth = () => {

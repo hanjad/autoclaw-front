@@ -35,7 +35,10 @@ export default function Login() {
         const token = res.data.token;
         const user = res.data.user;
 
-        setAuth(token, user);
+        if (!setAuth(token, user)) {
+          toast.error("Could not save your login credentials on this device.");
+          return;
+        }
         toast.success("Login successful!");
 
         if (user.email_verified_at === null || user.email_verified_at === "") {
