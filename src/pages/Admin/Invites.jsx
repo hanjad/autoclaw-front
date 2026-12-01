@@ -17,7 +17,12 @@ const errMsg = (err, fallback) => {
   console.error(fallback, err);
   if (!err.response) return `Can't reach the API at ${api.defaults.baseURL}`;
   const { status, data } = err.response;
-  return `${status}: ${data?.errors?.email?.[0] || data?.message || fallback}`;
+  const detail =
+    data?.errors?.email?.[0] ||
+    (typeof data?.errors === "string" ? data.errors : "") ||
+    data?.message ||
+    fallback;
+  return `${status}: ${detail}`;
 };
 
 const Invites = () => {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogPanel,
@@ -17,7 +17,6 @@ import {
   CursorArrowRaysIcon,
   FingerPrintIcon,
   SquaresPlusIcon,
-  UserCircleIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import {
@@ -26,6 +25,8 @@ import {
   PlayCircleIcon,
 } from "@heroicons/react/20/solid";
 import { Link } from "react-router-dom";
+import UserMenu, { UserMenuContent } from "./UserMenu";
+import useAuthUser from "../useAuthUser";
 
 const products = [
   {
@@ -66,13 +67,9 @@ const callsToAction = [
 
 
 export default function Header() {
-  const [showModal, setShowModal] = useState(false);
-  
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-   
-  const [user, setUser] = useState(() =>
-    JSON.parse(localStorage.getItem("user") || "null")
-  )
+
+  const user = useAuthUser();
 
   return (
     <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
@@ -180,14 +177,7 @@ export default function Header() {
         </PopoverGroup>
         <div className="hidden lg:flex lg:flex-1 lg:justify-end">
           {user ? (
-            <Link
-              to="/"
-              className="flex items-center gap-x-2 text-sm/6 font-semibold text-gray-900 dark:text-white"
-              onClick={() => {setShowModal(!showModal)}}
-            >
-              <UserCircleIcon aria-hidden="true" className="size-6" />
-              {user.firstname}
-            </Link>
+            <UserMenu user={user} />
           ) : (
             <Link to="/login" className="text-sm/6 font-semibold text-gray-900 dark:text-white">
               Log in <span aria-hidden="true">&rarr;</span>
@@ -264,13 +254,10 @@ export default function Header() {
               </div>
               <div className="py-6">
                 {user ? (
-                  <Link
-                  to="/"
-                  className="-mx-3 flex items-center gap-x-2 rounded-lg px-3 py-2.5 text-base/7 font-semibold text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5"
-                >
-                  <UserCircleIcon aria-hidden="true" className="size-6" />
-                  {user.firstname}
-                </Link>
+                  <UserMenuContent
+                    user={user}
+                    onNavigate={() => setMobileMenuOpen(false)}
+                  />
                 ) : (
                   <Link
                     to="/login"

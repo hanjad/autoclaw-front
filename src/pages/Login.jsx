@@ -1,15 +1,14 @@
 import { useState } from "react";
 import Header from "../components/Header";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
+import { setAuth } from "../authStorage";
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import toast from "react-hot-toast";
 
 export default function Login() {
   const navigate = useNavigate();
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://autoclaw-back.test";
   const [showPassword, setShowPassword] = useState(false);
-  let currentStatus = null;
   // State to hold form data
   const [formData, setFormData] = useState({
     email: "",
@@ -31,14 +30,15 @@ export default function Login() {
     setIsLoading(true);
     setErrors({});
     try {
-      const res = await axios.post(`${API_BASE_URL}/api/login`, formData);
+      const res = await api.post("/api/login", formData);
       if (res.status === 200) {
         const token = res.data.token;
         const user = res.data.user;
 
-        localStorage.setItem('token', token);
-        localStorage.setItem('user', JSON.stringify(user));
-        console.log("User data stored in localStorage:", user);
+        if (!setAuth(token, user)) {
+          toast.error("Could not save your login credentials on this device.");
+          return;
+        }
         toast.success("Login successful!");
 
         if (user.email_verified_at === null || user.email_verified_at === "") {
