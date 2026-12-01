@@ -43,14 +43,18 @@ const openDocument = async (shopId, type) => {
     toast.error("Pop-up blocked. Please allow pop-ups to open the document.");
     return;
   }
-
+  const win = window.open("", "_blank"); // opened right away so pop-up blockers allow it
+  if (!win) {
+    toast.error("Allow pop-ups for this site to view documents");
+    return;
+  }
   try {
     const res = await api.get(`/api/admin/shops/${shopId}/documents/${type}`, { responseType: "blob" });
     const url = URL.createObjectURL(res.data);
-    if (win) win.location.href = url;
+    win.location.href = url;
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch {
-    if (win) win.close();
+    win.close();
     toast.error("Could not open the document");
   }
 };
