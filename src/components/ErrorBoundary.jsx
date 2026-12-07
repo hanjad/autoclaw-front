@@ -16,7 +16,7 @@ export default class ErrorBoundary extends Component {
     if (!this.state.failed) return this.props.children;
 
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white px-4 text-center dark:bg-gray-900">
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">Something went wrong</h1>
         <p className="max-w-md text-sm text-gray-600 dark:text-gray-400">
           The page could not be shown. Reloading usually fixes it. If it keeps happening, please tell us.
