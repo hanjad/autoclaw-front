@@ -8,7 +8,9 @@ const Category = () => {
   useEffect(() => {
     api
       .get("/api/products/categories")
-      .then((res) => setCategories(res.data.categories))
+      .then((res) =>
+        setCategories(Array.isArray(res.data?.categories) ? res.data.categories : []),
+      )
       .catch((err) => console.error("Could not load categories", err));
   }, []);
 
