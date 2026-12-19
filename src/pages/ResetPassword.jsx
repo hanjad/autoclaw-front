@@ -38,13 +38,13 @@ export default function ResetPassword() {
         }
     }
 
-    // if(!token || !email) {
-    //     return (
-    //         <div className="max-w-md mx-auto mt-16 p-6 text-center text-red-600">
-    //           Invalid password reset link. Please request a new one.
-    //         </div>
-    //       );
-    // }
+    if(!token || !email) {
+        return (
+            <div className="max-w-md mx-auto mt-16 p-6 text-center text-red-600">
+              Invalid password reset link. Please request a new one.
+            </div>
+          );
+    }
 
     return (
       <>
