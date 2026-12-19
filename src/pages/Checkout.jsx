@@ -1,0 +1,161 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import Header from "../components/Header";
+import useAuthUser from "../useAuthUser";
+import useCart from "../context/useCart";
+import api from "../api";
+
+const naira = (n) => `₦${Number(n ?? 0).toLocaleString("en-NG")}`;
+
+const inputCls =
+  "w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
+
+const Field = ({ label, error, children }) => (
+  <div>
+    <label className="mb-1 block text-sm font-medium">{label}</label>
+    {children}
+    {error && <p className="mt-1 text-xs text-rose-600">{error[0]}</p>}
+  </div>
+);
+
+const Checkout = () => {
+  const user = useAuthUser();
+  const { items, subtotal } = useCart();
+
+  const [form, setForm] = useState({
+    shipping_name: user ? [user.firstname, user.surname].filter(Boolean).join(" ") : "",
+    shipping_phone: user?.phone ?? "",
+    shipping_address: "",
+    shipping_city: "",
+    shipping_state: "",
+    notes: "",
+  });
+  const [errors, setErrors] = useState({});
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setErrors({});
+    setProblem("");
+
+    try {
+      const res = await api.post("/api/checkout", {
+        ...form,
+        items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
+      });
+      // Paystack's own page takes the card details; we never see them
+      window.location.assign(res.data.authorization_url);
+    } catch (err) {
+      const data = err.response?.data;
+      if (err.response?.status === 422 && data?.errors) {
+        setErrors(data.errors);
+        setProblem(data.errors.items?.[0] ?? "Please check the form.");
+      } else {
+        setProblem(data?.message || "Something went wrong. Please try again.");
+      }
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Header />
+
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">Checkout</h1>
+
+        {!user && (
+          <p className="mt-6 text-gray-700 dark:text-gray-300">
+            Please{" "}
+            <Link to="/login" className="text-indigo-600 underline dark:text-indigo-400">
+              log in
+            </Link>{" "}
+            to check out.
+          </p>
+        )}
+
+        {user && items.length === 0 && (
+          <div className="mt-6 space-y-3">
+            <p className="text-gray-700 dark:text-gray-300">Your cart is empty.</p>
+            <Link to="/products" className="text-indigo-600 underline dark:text-indigo-400">
+              Browse products
+            </Link>
+          </div>
+        )}
+
+        {user && items.length > 0 && (
+          <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem]">
+            <form onSubmit={submit} className="space-y-4">
+              <h2 className="text-lg font-semibold">Delivery details</h2>
+
+              <Field label="Full name" error={errors.shipping_name}>
+                <input name="shipping_name" value={form.shipping_name} onChange={onChange} required className={inputCls} />
+              </Field>
+              <Field label="Phone" error={errors.shipping_phone}>
+                <input name="shipping_phone" value={form.shipping_phone} onChange={onChange} required inputMode="tel" className={inputCls} />
+              </Field>
+              <Field label="Address" error={errors.shipping_address}>
+                <input name="shipping_address" value={form.shipping_address} onChange={onChange} required className={inputCls} />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="City" error={errors.shipping_city}>
+                  <input name="shipping_city" value={form.shipping_city} onChange={onChange} required className={inputCls} />
+                </Field>
+                <Field label="State" error={errors.shipping_state}>
+                  <input name="shipping_state" value={form.shipping_state} onChange={onChange} required className={inputCls} />
+                </Field>
+              </div>
+              <Field label="Note for the seller (optional)" error={errors.notes}>
+                <textarea name="notes" rows={2} value={form.notes} onChange={onChange} className={inputCls} />
+              </Field>
+
+              {problem && (
+                <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
+                  {problem}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              >
+                {busy ? "Starting payment..." : `Pay ${naira(subtotal)} with Paystack`}
+              </button>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                You pay on Paystack's secure page; we never see your card details. Your items are held for 30 minutes while you pay.
+              </p>
+            </form>
+
+            <aside className="h-fit space-y-3 rounded-xl border border-gray-200 p-5 dark:border-gray-700">
+              <h2 className="text-lg font-semibold">Your order</h2>
+              <ul className="space-y-2 text-sm">
+                {items.map((item) => (
+                  <li key={item.id} className="flex justify-between gap-3">
+                    <span className="min-w-0 truncate">
+                      {item.quantity} × {item.name}
+                    </span>
+                    <span className="flex-none">{naira(item.price * item.quantity)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex justify-between border-t border-gray-200 pt-3 text-base font-semibold dark:border-gray-700">
+                <span>Total</span>
+                <span>{naira(subtotal)}</span>
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Final prices are confirmed by the server when you pay.
+              </p>
+            </aside>
+          </div>
+        )}
+      </main>
+    </>
+  );
+};
+
+export default Checkout;

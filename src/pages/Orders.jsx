@@ -1,0 +1,137 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Header from "../components/Header";
+import useRequireRole from "../useRequireRole";
+import api from "../api";
+
+const naira = (n) => `₦${Number(n ?? 0).toLocaleString("en-NG")}`;
+
+const STATUS = {
+  pending_payment: ["Awaiting payment", "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"],
+  paid: ["Paid", "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"],
+  cancelled: ["Cancelled", "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300"],
+  needs_refund: ["Refund due", "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300"],
+};
+
+const when = (iso) =>
+  new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
+
+const Orders = () => {
+  const user = useRequireRole(["user", "vendor", "admin"]);
+  const [page, setPage] = useState(1);
+  const [result, setResult] = useState({ page: null, orders: [], meta: { last_page: 1 }, failed: false });
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+
+    api
+      .get("/api/orders", { params: { page } })
+      .then((res) => {
+        if (active) setResult({ page, orders: res.data.data, meta: res.data.meta, failed: false });
+      })
+      .catch(() => {
+        if (active) setResult({ page, orders: [], meta: { last_page: 1 }, failed: true });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user, page]);
+
+  if (!user) return null;
+
+  const loading = result.page !== page;
+
+  return (
+    <>
+      <Header />
+
+      <main className="mx-auto max-w-3xl px-4 py-8">
+        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">My orders</h1>
+
+        {loading && <p className="mt-6 text-sm text-gray-500 dark:text-gray-400">Loading...</p>}
+        {!loading && result.failed && <p className="mt-6 text-sm text-rose-600">Could not load your orders.</p>}
+
+        {!loading && !result.failed && result.orders.length === 0 && (
+          <p className="mt-6 text-gray-700 dark:text-gray-300">
+            You haven't ordered anything yet.{" "}
+            <Link to="/products" className="text-indigo-600 underline dark:text-indigo-400">Browse products</Link>
+          </p>
+        )}
+
+        <ul className="mt-6 space-y-4">
+          {result.orders.map((order) => {
+            const [label, cls] = STATUS[order.status] ?? STATUS.cancelled;
+
+            return (
+              <li key={order.id} className="rounded-xl border border-gray-200 p-4 text-sm dark:border-gray-700">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-xs text-gray-500 dark:text-gray-400">{order.reference}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{when(order.created_at)}</p>
+                  </div>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${cls}`}>{label}</span>
+                </div>
+
+                <ul className="mt-3 space-y-1">
+                  {order.items.map((item) => (
+                    <li key={item.id} className="flex justify-between gap-3">
+                      <span className="min-w-0 truncate">
+                        {item.quantity} × {item.product_name}
+                        {item.shop && <span className="text-gray-500 dark:text-gray-400"> from {item.shop}</span>}
+                      </span>
+                      <span className="flex-none">{naira(item.line_total)}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-gray-700">
+                  <span className="font-semibold">Total {naira(order.total)}</span>
+                  {order.status === "pending_payment" && order.payment_url && (
+                    <a
+                      href={order.payment_url}
+                      className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                    >
+                      Complete payment
+                    </a>
+                  )}
+                </div>
+
+                {order.status === "needs_refund" && (
+                  <p className="mt-2 text-xs text-rose-600">
+                    An item sold out while you were paying, so we owe you a refund. Contact support if you haven't heard from us.
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        {result.meta.last_page > 1 && (
+          <div className="mt-6 flex items-center gap-4 text-sm">
+            <button
+              type="button"
+              onClick={() => setPage((n) => n - 1)}
+              disabled={page <= 1}
+              className="rounded-lg border border-gray-300 px-3 py-1 disabled:opacity-40 dark:border-gray-700"
+            >
+              Previous
+            </button>
+            <span>Page {page} of {result.meta.last_page}</span>
+            <button
+              type="button"
+              onClick={() => setPage((n) => n + 1)}
+              disabled={page >= result.meta.last_page}
+              className="rounded-lg border border-gray-300 px-3 py-1 disabled:opacity-40 dark:border-gray-700"
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </main>
+    </>
+  );
+};
+
+export default Orders;

@@ -122,15 +122,14 @@ const Cart = () => {
                 </div>
               </dl>
 
-              <button
-                type="button"
-                disabled
-                className="w-full cursor-not-allowed rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white opacity-50"
+              <Link
+                to="/checkout"
+                className="block w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-indigo-700"
               >
                 Checkout
-              </button>
+              </Link>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Checkout is coming soon. Prices and stock are confirmed when you order.
+                Prices and stock are confirmed when you pay.
               </p>
 
               <button
