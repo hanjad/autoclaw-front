@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import SidebarLayout from "../../components/SidebarLayout";
 import useRequireRole from "../../useRequireRole";
 import api from "../../api";
+import { getToken } from "../../authStorage";
 
 const naira = (n) => `₦${Number(n ?? 0).toLocaleString("en-NG")}`;
 
@@ -11,7 +12,9 @@ const when = (iso) =>
 // Paid orders for this seller's shop, with where each item has to go
 const VendorOrders = () => {
   const user = useRequireRole(["vendor"]);
+  const ownerKey = `${user?.id ?? "anonymous"}:${getToken() || ""}`;
   const [page, setPage] = useState(1);
+  const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState({ page: null, items: [], meta: { last_page: 1 }, failed: false });
 
   useEffect(() => {
@@ -21,20 +24,20 @@ const VendorOrders = () => {
     api
       .get("/api/vendor/orders", { params: { page } })
       .then((res) => {
-        if (active) setResult({ page, items: res.data.data, meta: res.data.meta, failed: false });
+        if (active) setResult({ page, ownerKey, items: res.data.data, meta: res.data.meta, failed: false });
       })
       .catch(() => {
-        if (active) setResult({ page, items: [], meta: { last_page: 1 }, failed: true });
+        if (active) setResult((current) => ({ ...current, page, ownerKey, items: [], failed: true }));
       });
 
     return () => {
       active = false;
     };
-  }, [user, page]);
+  }, [user, page, ownerKey, attempt]);
 
   if (!user) return null;
 
-  const loading = result.page !== page;
+  const loading = result.page !== page || result.ownerKey !== ownerKey;
 
   return (
     <SidebarLayout>
@@ -45,7 +48,12 @@ const VendorOrders = () => {
         </p>
 
         {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>}
-        {!loading && result.failed && <p className="text-sm text-rose-600">Could not load your orders.</p>}
+        {!loading && result.failed && (
+          <div className="flex items-center gap-3 text-sm">
+            <p className="text-rose-600">Could not load your orders.</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="text-indigo-600 underline">Try again</button>
+          </div>
+        )}
         {!loading && !result.failed && result.items.length === 0 && (
           <p className="text-sm text-gray-500 dark:text-gray-400">No paid orders yet.</p>
         )}

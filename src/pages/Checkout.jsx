@@ -10,9 +10,9 @@ const naira = (n) => `₦${Number(n ?? 0).toLocaleString("en-NG")}`;
 const inputCls =
   "w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
 
-const Field = ({ label, error, children }) => (
+const Field = ({ label, id, error, children }) => (
   <div>
-    <label className="mb-1 block text-sm font-medium">{label}</label>
+    <label htmlFor={id} className="mb-1 block text-sm font-medium">{label}</label>
     {children}
     {error && <p className="mt-1 text-xs text-rose-600">{error[0]}</p>}
   </div>
@@ -22,42 +22,55 @@ const Checkout = () => {
   const user = useAuthUser();
   const { items, subtotal } = useCart();
 
-  const [form, setForm] = useState({
-    shipping_name: user ? [user.firstname, user.surname].filter(Boolean).join(" ") : "",
-    shipping_phone: user?.phone ?? "",
+  const makeForm = (currentUser) => ({
+    shipping_name: currentUser ? [currentUser.firstname, currentUser.surname].filter(Boolean).join(" ") : "",
+    shipping_phone: currentUser?.phone ?? "",
     shipping_address: "",
     shipping_city: "",
     shipping_state: "",
     notes: "",
   });
-  const [errors, setErrors] = useState({});
-  const [problem, setProblem] = useState("");
-  const [busy, setBusy] = useState(false);
+  const ownerKey = user ? `${user.id}:${localStorage.getItem("token") || ""}` : "";
+  const [draft, setDraft] = useState(() => ({ ownerKey, fields: makeForm(user) }));
+  const [feedback, setFeedback] = useState(() => ({ ownerKey, errors: {}, problem: "" }));
+  const [pending, setPending] = useState(() => ({ ownerKey, busy: false }));
+  const form = draft.ownerKey === ownerKey ? draft.fields : makeForm(user);
+  const errors = feedback.ownerKey === ownerKey ? feedback.errors : {};
+  const problem = feedback.ownerKey === ownerKey ? feedback.problem : "";
+  const busy = pending.ownerKey === ownerKey && pending.busy;
 
-  const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  const onChange = (e) => setDraft({ ownerKey, fields: { ...form, [e.target.name]: e.target.value } });
 
   const submit = async (e) => {
     e.preventDefault();
-    setBusy(true);
-    setErrors({});
-    setProblem("");
+    setPending({ ownerKey, busy: true });
+    setFeedback({ ownerKey, errors: {}, problem: "" });
+    const submittedOwner = ownerKey;
+    const checkoutItems = items;
 
     try {
       const res = await api.post("/api/checkout", {
         ...form,
         items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
       });
+      if (submittedOwner !== `${JSON.parse(localStorage.getItem("user") || "null")?.id}:${localStorage.getItem("token") || ""}`) {
+        setPending({ ownerKey: submittedOwner, busy: false });
+        return;
+      }
+      const reference = res.data.data?.reference ?? res.data.reference;
+      if (reference) {
+        sessionStorage.setItem(`autoclaw_checkout_cart:${reference}`, JSON.stringify(checkoutItems));
+      }
       // Paystack's own page takes the card details; we never see them
       window.location.assign(res.data.authorization_url);
     } catch (err) {
       const data = err.response?.data;
       if (err.response?.status === 422 && data?.errors) {
-        setErrors(data.errors);
-        setProblem(data.errors.items?.[0] ?? "Please check the form.");
+      setFeedback({ ownerKey: submittedOwner, errors: data.errors, problem: data.errors.items?.[0] ?? "Please check the form." });
       } else {
-        setProblem(data?.message || "Something went wrong. Please try again.");
+      setFeedback({ ownerKey: submittedOwner, errors: {}, problem: data?.message || "Something went wrong. Please try again." });
       }
-      setBusy(false);
+      setPending({ ownerKey: submittedOwner, busy: false });
     }
   };
 
@@ -92,24 +105,24 @@ const Checkout = () => {
             <form onSubmit={submit} className="space-y-4">
               <h2 className="text-lg font-semibold">Delivery details</h2>
 
-              <Field label="Full name" error={errors.shipping_name}>
+              <Field label="Full name" id="shipping_name" error={errors.shipping_name}>
                 <input name="shipping_name" value={form.shipping_name} onChange={onChange} required className={inputCls} />
               </Field>
-              <Field label="Phone" error={errors.shipping_phone}>
+              <Field label="Phone" id="shipping_phone" error={errors.shipping_phone}>
                 <input name="shipping_phone" value={form.shipping_phone} onChange={onChange} required inputMode="tel" className={inputCls} />
               </Field>
-              <Field label="Address" error={errors.shipping_address}>
+              <Field label="Address" id="shipping_address" error={errors.shipping_address}>
                 <input name="shipping_address" value={form.shipping_address} onChange={onChange} required className={inputCls} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="City" error={errors.shipping_city}>
+                <Field label="City" id="shipping_city" error={errors.shipping_city}>
                   <input name="shipping_city" value={form.shipping_city} onChange={onChange} required className={inputCls} />
                 </Field>
-                <Field label="State" error={errors.shipping_state}>
+                <Field label="State" id="shipping_state" error={errors.shipping_state}>
                   <input name="shipping_state" value={form.shipping_state} onChange={onChange} required className={inputCls} />
                 </Field>
               </div>
-              <Field label="Note for the seller (optional)" error={errors.notes}>
+              <Field label="Note for the seller (optional)" id="notes" error={errors.notes}>
                 <textarea name="notes" rows={2} value={form.notes} onChange={onChange} className={inputCls} />
               </Field>
 

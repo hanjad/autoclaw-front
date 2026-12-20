@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
 import useCart from "../context/useCart";
 import api from "../api";
+import useAuthUser from "../useAuthUser";
 
 const naira = (n) => `₦${Number(n ?? 0).toLocaleString("en-NG")}`;
 
@@ -10,10 +11,12 @@ const naira = (n) => `₦${Number(n ?? 0).toLocaleString("en-NG")}`;
 const CheckoutComplete = () => {
   const [params] = useSearchParams();
   const reference = params.get("reference") || params.get("trxref");
-  const { clear } = useCart();
+  const { clearIfUnchanged } = useCart();
+  const user = useAuthUser();
+  const ownerKey = `${user?.id ?? "anonymous"}:${localStorage.getItem("token") || ""}`;
 
   const [attempt, setAttempt] = useState(0);
-  const key = `${reference}:${attempt}`;
+  const key = `${reference}:${attempt}:${ownerKey}`;
   const [result, setResult] = useState({ key: null, order: null, failed: false });
 
   useEffect(() => {
@@ -25,7 +28,16 @@ const CheckoutComplete = () => {
       .then((res) => {
         if (!active) return;
         const order = res.data.data;
-        if (order.status === "paid") clear();
+        if (order.status === "paid") {
+          try {
+            const storageKey = `autoclaw_checkout_cart:${reference}`;
+            const snapshot = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+            if (Array.isArray(snapshot)) clearIfUnchanged(snapshot);
+            sessionStorage.removeItem(storageKey);
+          } catch {
+            sessionStorage.removeItem(`autoclaw_checkout_cart:${reference}`);
+          }
+        }
         setResult({ key, order, failed: false });
       })
       .catch(() => {
@@ -35,7 +47,7 @@ const CheckoutComplete = () => {
     return () => {
       active = false;
     };
-  }, [reference, attempt, key, clear]);
+  }, [reference, attempt, key, clearIfUnchanged]);
 
   const loading = reference && result.key !== key;
   const order = result.order;

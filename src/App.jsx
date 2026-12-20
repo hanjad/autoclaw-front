@@ -20,6 +20,8 @@ import CheckoutComplete from "./pages/CheckoutComplete";
 import Orders from "./pages/Orders";
 import VendorOrders from "./pages/Vendor/Orders";
 import CartProvider from "./context/CartProvider";
+import ResetPassword from "./pages/ResetPassword.jsx"
+import ForgotPassword from "./pages/ForgotPassword.jsx"
 import { Toaster } from "react-hot-toast";
 
 function App() {
@@ -55,6 +57,8 @@ function App() {
           <Route path="/vendor/products" element={<VendorProducts />} />
           <Route path="/vendor/shop" element={<VendorShop />} />
           <Route path="/vendor/orders" element={<VendorOrders />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>
         </CartProvider>
       </BrowserRouter>

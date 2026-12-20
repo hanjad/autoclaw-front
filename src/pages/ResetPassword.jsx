@@ -22,7 +22,7 @@ export default function ResetPassword() {
         setError(null);
 
         try {
-            const response = await api.post('/api/reset-password', {
+            await api.post('/api/reset-password', {
                 token,
                 email,
                 password,
