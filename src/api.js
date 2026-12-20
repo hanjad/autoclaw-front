@@ -14,6 +14,7 @@ const api = axios.create({
 
 api.interceptors.request.use((cfg) => {
   const token = getToken();
+  cfg.authTokenAtRequest = token;
   if (token) cfg.headers.Authorization = `Bearer ${token}`;
   return cfg;
 });
@@ -39,7 +40,8 @@ api.interceptors.response.use(
 
     if (
       error.response?.status === 401 &&
-      getToken() &&
+      error.config?.authTokenAtRequest &&
+      getToken() === error.config.authTokenAtRequest &&
       !isLogin &&
       !error.config?.skipAuthRedirect
     ) {

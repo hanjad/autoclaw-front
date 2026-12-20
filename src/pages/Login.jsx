@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "../components/Header";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
@@ -8,6 +8,8 @@ import toast from "react-hot-toast";
 
 export default function Login() {
   const navigate = useNavigate();
+  const mounted = useRef(false);
+  const requestController = useRef(null);
   const [showPassword, setShowPassword] = useState(false);
   // State to hold form data
   const [formData, setFormData] = useState({
@@ -16,6 +18,14 @@ export default function Login() {
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      requestController.current?.abort();
+    };
+  }, []);
 
   // Handle form input changes
   const handleChange = (e) => {
@@ -29,8 +39,12 @@ export default function Login() {
     e.preventDefault();
     setIsLoading(true);
     setErrors({});
+    requestController.current?.abort();
+    const controller = new AbortController();
+    requestController.current = controller;
     try {
-      const res = await api.post("/api/login", formData);
+      const res = await api.post("/api/login", formData, { signal: controller.signal });
+      if (!mounted.current) return;
       if (res.status === 200) {
         const token = res.data.token;
         const user = res.data.user;
@@ -55,6 +69,7 @@ export default function Login() {
         // navigate("/shop/create/dashboard");
       }
     } catch (err) {
+      if (controller.signal.aborted || !mounted.current) return;
       const backendErrors = err?.response?.data?.errors;
       if (backendErrors) {
         setErrors(backendErrors);
@@ -62,7 +77,7 @@ export default function Login() {
         toast.error(err?.response?.data?.message || "An unexpected error occurred");
       }
     } finally {
-      setIsLoading(false);
+      if (mounted.current) setIsLoading(false);
     }
   };
   return (

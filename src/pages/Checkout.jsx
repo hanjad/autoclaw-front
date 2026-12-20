@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import useAuthUser from "../useAuthUser";
@@ -34,6 +34,7 @@ const Checkout = () => {
   const [draft, setDraft] = useState(() => ({ ownerKey, fields: makeForm(user) }));
   const [feedback, setFeedback] = useState(() => ({ ownerKey, errors: {}, problem: "" }));
   const [pending, setPending] = useState(() => ({ ownerKey, busy: false }));
+  const submissionId = useRef(0);
   const form = draft.ownerKey === ownerKey ? draft.fields : makeForm(user);
   const errors = feedback.ownerKey === ownerKey ? feedback.errors : {};
   const problem = feedback.ownerKey === ownerKey ? feedback.problem : "";
@@ -43,10 +44,20 @@ const Checkout = () => {
 
   const submit = async (e) => {
     e.preventDefault();
-    setPending({ ownerKey, busy: true });
-    setFeedback({ ownerKey, errors: {}, problem: "" });
+    const requestId = ++submissionId.current;
+    setPending((current) => ({ ...current, ownerKey, requestId, busy: true }));
+    setFeedback((current) => ({ ...current, ownerKey, requestId, errors: {}, problem: "" }));
     const submittedOwner = ownerKey;
     const checkoutItems = items;
+
+    const updatePending = (update) => setPending((current) => {
+      if (current.ownerKey !== submittedOwner || current.requestId !== requestId) return current;
+      return { ...current, ...update };
+    });
+    const updateFeedback = (update) => setFeedback((current) => {
+      if (current.ownerKey !== submittedOwner || current.requestId !== requestId) return current;
+      return { ...current, ...update };
+    });
 
     try {
       const res = await api.post("/api/checkout", {
@@ -54,23 +65,27 @@ const Checkout = () => {
         items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
       });
       if (submittedOwner !== `${JSON.parse(localStorage.getItem("user") || "null")?.id}:${localStorage.getItem("token") || ""}`) {
-        setPending({ ownerKey: submittedOwner, busy: false });
+        updatePending({ busy: false });
         return;
       }
       const reference = res.data.data?.reference ?? res.data.reference;
       if (reference) {
-        sessionStorage.setItem(`autoclaw_checkout_cart:${reference}`, JSON.stringify(checkoutItems));
+        try {
+          sessionStorage.setItem(`autoclaw_checkout_cart:${reference}`, JSON.stringify(checkoutItems));
+        } catch {
+          // Cart cleanup is optional; continue to the returned payment URL.
+        }
       }
       // Paystack's own page takes the card details; we never see them
       window.location.assign(res.data.authorization_url);
     } catch (err) {
       const data = err.response?.data;
       if (err.response?.status === 422 && data?.errors) {
-      setFeedback({ ownerKey: submittedOwner, errors: data.errors, problem: data.errors.items?.[0] ?? "Please check the form." });
+        updateFeedback({ errors: data.errors, problem: data.errors.items?.[0] ?? "Please check the form." });
       } else {
-      setFeedback({ ownerKey: submittedOwner, errors: {}, problem: data?.message || "Something went wrong. Please try again." });
+        updateFeedback({ errors: {}, problem: data?.message || "Something went wrong. Please try again." });
       }
-      setPending({ ownerKey: submittedOwner, busy: false });
+      updatePending({ busy: false });
     }
   };
 
