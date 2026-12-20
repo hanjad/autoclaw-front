@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import SidebarLayout from "../../components/SidebarLayout";
 import useRequireRole from "../../useRequireRole";
@@ -232,6 +232,26 @@ export default function AdminShops() {
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState(null);
   const requestIdRef = useRef(0);
+  const tabListRef = useRef(null);
+  const tabRefs = useRef(new Map());
+  const [tabIndicator, setTabIndicator] = useState({ left: 0, width: 0 });
+
+  useLayoutEffect(() => {
+    const updateIndicator = () => {
+      const activeTab = tabRefs.current.get(status);
+      if (!activeTab) return;
+      setTabIndicator({ left: activeTab.offsetLeft, width: activeTab.offsetWidth });
+    };
+
+    updateIndicator();
+    const observer = new ResizeObserver(updateIndicator);
+    if (tabListRef.current) observer.observe(tabListRef.current);
+    window.addEventListener("resize", updateIndicator);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateIndicator);
+    };
+  }, [status]);
 
   // Debounce the search box
   useEffect(() => {
@@ -281,19 +301,34 @@ export default function AdminShops() {
         <h1 className="text-2xl font-semibold">Shops</h1>
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800">
+          <div
+            ref={tabListRef}
+            role="group"
+            aria-label="Shop verification status"
+            className="relative flex w-full flex-nowrap gap-1 overflow-x-auto rounded-lg bg-gray-100 p-1 dark:bg-gray-800 lg:w-auto"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute bottom-1 left-0 top-1 rounded-md bg-white shadow-sm transition-[transform,width] duration-300 ease-out dark:bg-gray-700"
+              style={{ transform: `translateX(${tabIndicator.left}px)`, width: tabIndicator.width }}
+            />
             {TABS.map((tab) => (
               <button
                 key={tab.key}
+                ref={(element) => {
+                  if (element) tabRefs.current.set(tab.key, element);
+                  else tabRefs.current.delete(tab.key);
+                }}
                 type="button"
+                aria-pressed={status === tab.key}
                 onClick={() => {
                   setStatus(tab.key);
                   setPage(1);
                   setOpenId(null);
                 }}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+                className={`relative z-10 flex-none rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   status === tab.key
-                    ? "bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white"
+                    ? "text-gray-900 dark:text-white"
                     : "text-gray-600 dark:text-gray-400"
                 }`}
               >

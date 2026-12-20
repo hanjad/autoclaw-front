@@ -58,7 +58,7 @@ const VendorOrders = () => {
           <p className="text-sm text-gray-500 dark:text-gray-400">No paid orders yet.</p>
         )}
 
-        <ul className="space-y-4">
+        {!loading && <ul className="space-y-4">
           {result.items.map((item) => (
             <li key={item.id} className="rounded-xl border border-gray-200 p-4 text-sm dark:border-gray-700">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -80,9 +80,9 @@ const VendorOrders = () => {
               </div>
             </li>
           ))}
-        </ul>
+        </ul>}
 
-        {result.meta.last_page > 1 && (
+        {!loading && result.meta.last_page > 1 && (
           <div className="flex items-center gap-4 text-sm">
             <button
               type="button"

@@ -50,7 +50,7 @@ const CheckoutComplete = () => {
   }, [reference, attempt, key, clearIfUnchanged]);
 
   const loading = reference && result.key !== key;
-  const order = result.order;
+  const order = result.key === key ? result.order : null;
 
   return (
     <>

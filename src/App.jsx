@@ -22,6 +22,7 @@ import VendorOrders from "./pages/Vendor/Orders";
 import CartProvider from "./context/CartProvider";
 import ResetPassword from "./pages/ResetPassword.jsx"
 import ForgotPassword from "./pages/ForgotPassword.jsx"
+import GuestOnlyRoute from "./components/GuestOnlyRoute";
 import { Toaster } from "react-hot-toast";
 
 function App() {
@@ -39,9 +40,11 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
-          <Route path="/login" element={<Login />} />
+          <Route element={<GuestOnlyRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
           <Route path="/contact" element={<Contact />} />
-          <Route path="/register" element={<Register />} />
           <Route path="/products" element={<Products />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/product/:id" element={<ProductDetail />} />

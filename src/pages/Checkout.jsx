@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import useAuthUser from "../useAuthUser";
@@ -35,27 +35,47 @@ const Checkout = () => {
   const [feedback, setFeedback] = useState(() => ({ ownerKey, errors: {}, problem: "" }));
   const [pending, setPending] = useState(() => ({ ownerKey, busy: false }));
   const submissionId = useRef(0);
+  const requestInFlight = useRef(null);
+  useEffect(() => () => {
+    submissionId.current += 1;
+    requestInFlight.current = null;
+  }, []);
+  useEffect(() => {
+    const onPageShow = (event) => {
+      if (!event.persisted || requestInFlight.current !== null) return;
+      setPending((current) => current.ownerKey === ownerKey ? { ...current, busy: false } : current);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [ownerKey]);
   const form = draft.ownerKey === ownerKey ? draft.fields : makeForm(user);
   const errors = feedback.ownerKey === ownerKey ? feedback.errors : {};
   const problem = feedback.ownerKey === ownerKey ? feedback.problem : "";
   const busy = pending.ownerKey === ownerKey && pending.busy;
 
-  const onChange = (e) => setDraft({ ownerKey, fields: { ...form, [e.target.name]: e.target.value } });
+  const onChange = (e) => {
+    const { name, value } = e.target;
+    setDraft({ ownerKey, fields: { ...form, [name]: value } });
+    setFeedback((current) => current.ownerKey === ownerKey
+      ? { ...current, errors: Object.fromEntries(Object.entries(current.errors).filter(([field]) => field !== name)), problem: "" }
+      : current);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
     const requestId = ++submissionId.current;
+    requestInFlight.current = requestId;
     setPending((current) => ({ ...current, ownerKey, requestId, busy: true }));
     setFeedback((current) => ({ ...current, ownerKey, requestId, errors: {}, problem: "" }));
     const submittedOwner = ownerKey;
     const checkoutItems = items;
 
     const updatePending = (update) => setPending((current) => {
-      if (current.ownerKey !== submittedOwner || current.requestId !== requestId) return current;
+      if (submissionId.current !== requestId || current.ownerKey !== submittedOwner || current.requestId !== requestId) return current;
       return { ...current, ...update };
     });
     const updateFeedback = (update) => setFeedback((current) => {
-      if (current.ownerKey !== submittedOwner || current.requestId !== requestId) return current;
+      if (submissionId.current !== requestId || current.ownerKey !== submittedOwner || current.requestId !== requestId) return current;
       return { ...current, ...update };
     });
 
@@ -64,6 +84,9 @@ const Checkout = () => {
         ...form,
         items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
       });
+      if (requestInFlight.current === requestId) requestInFlight.current = null;
+      if (submissionId.current !== requestId) return;
+      updatePending({ busy: false });
       if (submittedOwner !== `${JSON.parse(localStorage.getItem("user") || "null")?.id}:${localStorage.getItem("token") || ""}`) {
         updatePending({ busy: false });
         return;
@@ -79,6 +102,7 @@ const Checkout = () => {
       // Paystack's own page takes the card details; we never see them
       window.location.assign(res.data.authorization_url);
     } catch (err) {
+      if (requestInFlight.current === requestId) requestInFlight.current = null;
       const data = err.response?.data;
       if (err.response?.status === 422 && data?.errors) {
         updateFeedback({ errors: data.errors, problem: data.errors.items?.[0] ?? "Please check the form." });
@@ -121,24 +145,24 @@ const Checkout = () => {
               <h2 className="text-lg font-semibold">Delivery details</h2>
 
               <Field label="Full name" id="shipping_name" error={errors.shipping_name}>
-                <input name="shipping_name" value={form.shipping_name} onChange={onChange} required className={inputCls} />
+                <input id="shipping_name" name="shipping_name" value={form.shipping_name} onChange={onChange} required className={inputCls} />
               </Field>
               <Field label="Phone" id="shipping_phone" error={errors.shipping_phone}>
-                <input name="shipping_phone" value={form.shipping_phone} onChange={onChange} required inputMode="tel" className={inputCls} />
+                <input id="shipping_phone" name="shipping_phone" value={form.shipping_phone} onChange={onChange} required inputMode="tel" className={inputCls} />
               </Field>
               <Field label="Address" id="shipping_address" error={errors.shipping_address}>
-                <input name="shipping_address" value={form.shipping_address} onChange={onChange} required className={inputCls} />
+                <input id="shipping_address" name="shipping_address" value={form.shipping_address} onChange={onChange} required className={inputCls} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="City" id="shipping_city" error={errors.shipping_city}>
-                  <input name="shipping_city" value={form.shipping_city} onChange={onChange} required className={inputCls} />
+                  <input id="shipping_city" name="shipping_city" value={form.shipping_city} onChange={onChange} required className={inputCls} />
                 </Field>
                 <Field label="State" id="shipping_state" error={errors.shipping_state}>
-                  <input name="shipping_state" value={form.shipping_state} onChange={onChange} required className={inputCls} />
+                  <input id="shipping_state" name="shipping_state" value={form.shipping_state} onChange={onChange} required className={inputCls} />
                 </Field>
               </div>
               <Field label="Note for the seller (optional)" id="notes" error={errors.notes}>
-                <textarea name="notes" rows={2} value={form.notes} onChange={onChange} className={inputCls} />
+                <textarea id="notes" name="notes" rows={2} value={form.notes} onChange={onChange} className={inputCls} />
               </Field>
 
               {problem && (

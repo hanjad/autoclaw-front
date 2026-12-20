@@ -68,7 +68,7 @@ const Orders = () => {
           </p>
         )}
 
-        <ul className="mt-6 space-y-4">
+        {!loading && <ul className="mt-6 space-y-4">
           {result.orders.map((order) => {
             const [label, cls] = STATUS[order.status] ?? STATUS.cancelled;
 
@@ -114,9 +114,9 @@ const Orders = () => {
               </li>
             );
           })}
-        </ul>
+        </ul>}
 
-        {result.meta.last_page > 1 && (
+        {!loading && result.meta.last_page > 1 && (
           <div className="mt-6 flex items-center gap-4 text-sm">
             <button
               type="button"

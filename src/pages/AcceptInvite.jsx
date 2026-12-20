@@ -13,6 +13,7 @@ const AcceptInvite = () => {
   const navigate = useNavigate();
 
   const [status, setStatus] = useState("loading"); // loading | valid | invalid
+  const [checkedToken, setCheckedToken] = useState(null);
   const [email, setEmail] = useState("");
   const [existing, setExisting] = useState(false); // the invited person already has an account
   const [errors, setErrors] = useState({});
@@ -27,18 +28,25 @@ const AcceptInvite = () => {
   });
 
   useEffect(() => {
-    if (!token) {
-      setStatus("invalid");
-      return;
-    }
+    let active = true;
+    if (!token) return () => { active = false; };
     api
       .get(`/api/admin/invites/check/${encodeURIComponent(token)}`)
       .then((res) => {
+        if (!active) return;
         setEmail(res.data.email);
         setExisting(Boolean(res.data.existing_user));
+        setCheckedToken(token);
         setStatus("valid");
       })
-      .catch(() => setStatus("invalid"));
+      .catch(() => {
+        if (!active) return;
+        setCheckedToken(token);
+        setStatus("invalid");
+      });
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   const onChange = (e) =>
@@ -86,15 +94,7 @@ const AcceptInvite = () => {
     }
   };
 
-  if (status === "loading") {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-gray-500">
-        Checking invite...
-      </div>
-    );
-  }
-
-  if (status === "invalid") {
+  if (!token || status === "invalid") {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-2 px-4 text-center">
         <h1 className="text-2xl font-semibold">Invite not valid</h1>
@@ -102,6 +102,14 @@ const AcceptInvite = () => {
           This link is invalid, expired, or already used. Ask an admin to send
           you a new one.
         </p>
+      </div>
+    );
+  }
+
+  if (status === "loading" || checkedToken !== token) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-gray-500">
+        Checking invite...
       </div>
     );
   }
