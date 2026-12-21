@@ -15,7 +15,7 @@ export default function ForgotPassword() {
         setError(null)    
 
         try {
-            const response = await api.post('/api/forgot-password', { email })
+            await api.post('/api/forgot-password', { email })
             toast.success('Password reset mail sent!')
             // Handle successful password reset
             setEmail('')

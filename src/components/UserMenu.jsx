@@ -2,6 +2,7 @@ import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import {
   ArrowRightStartOnRectangleIcon,
+  ClipboardDocumentListIcon,
   ShoppingCartIcon,
   Squares2X2Icon,
   UserCircleIcon,
@@ -59,6 +60,11 @@ export function UserMenuContent({ user, onNavigate }) {
             Dashboard
           </Link>
         )}
+
+        <Link to="/orders" onClick={onNavigate} className={rowCls}>
+          <ClipboardDocumentListIcon aria-hidden="true" className="size-5 flex-none text-gray-500 dark:text-gray-400" />
+          My orders
+        </Link>
 
         <Link to="/cart" onClick={onNavigate} className={rowCls}>
           <ShoppingCartIcon aria-hidden="true" className="size-5 flex-none text-gray-500 dark:text-gray-400" />

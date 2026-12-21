@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
+import ProductCardSkeleton from "../components/ProductCardSkeleton";
 import Header from "../components/Header";
 import api from "../api";
 
@@ -134,9 +135,7 @@ const Products = () => {
           </select>
         </div>
 
-        {status === "loading" && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading products...</p>
-        )}
+        {status === "loading" && <ProductCardSkeleton count={20} />}
 
         {status === "error" && (
           <p className="text-sm text-rose-600">
@@ -151,7 +150,7 @@ const Products = () => {
         )}
 
         {status === "ready" && products.length > 0 && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          <div className="grid w-full max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {products.map((p) => (
               <ProductCard key={p.id} {...p} />
             ))}

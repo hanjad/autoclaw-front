@@ -84,6 +84,11 @@ export default function CartProvider({ children }) {
   }, []);
 
   const clear = useCallback(() => setItems([]), []);
+  const clearIfUnchanged = useCallback((expectedItems) => {
+    setItems((current) =>
+      JSON.stringify(current) === JSON.stringify(expectedItems) ? [] : current,
+    );
+  }, []);
 
   const value = useMemo(
     () => ({
@@ -94,8 +99,9 @@ export default function CartProvider({ children }) {
       setQuantity,
       removeItem,
       clear,
+      clearIfUnchanged,
     }),
-    [items, addItem, setQuantity, removeItem, clear],
+    [items, addItem, setQuantity, removeItem, clear, clearIfUnchanged],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

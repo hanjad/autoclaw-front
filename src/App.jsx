@@ -15,10 +15,15 @@ import VendorProducts from "./pages/Vendor/ManageProducts";
 import AdminShops from "./pages/Admin/Shops";
 import VendorShop from "./pages/Vendor/Shop";
 import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import CheckoutComplete from "./pages/CheckoutComplete";
+import Orders from "./pages/Orders";
+import VendorOrders from "./pages/Vendor/Orders";
 import CartProvider from "./context/CartProvider";
+import ResetPassword from "./pages/ResetPassword.jsx"
+import ForgotPassword from "./pages/ForgotPassword.jsx"
+import GuestOnlyRoute from "./components/GuestOnlyRoute";
 import { Toaster } from "react-hot-toast";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
 
 function App() {
   return (
@@ -35,13 +40,18 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
-          <Route path="/login" element={<Login />} />
+          <Route element={<GuestOnlyRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
           <Route path="/contact" element={<Contact />} />
-          <Route path="/register" element={<Register />} />
           <Route path="/products" element={<Products />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/checkout/complete" element={<CheckoutComplete />} />
+          <Route path="/orders" element={<Orders />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/invites" element={<AdminInvites />} />
           <Route path="/admin/shops" element={<AdminShops />} />
@@ -49,8 +59,9 @@ function App() {
           <Route path="/vendor/dashboard" element={<VendorDashboard />} />
           <Route path="/vendor/products" element={<VendorProducts />} />
           <Route path="/vendor/shop" element={<VendorShop />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/vendor/orders" element={<VendorOrders />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>
         </CartProvider>
       </BrowserRouter>

@@ -55,8 +55,12 @@ const Invites = () => {
     e.preventDefault();
     setBusy(true);
     try {
-      await api.post("/api/admin/invites", { email });
-      toast.success("Invite sent");
+      const res = await api.post("/api/admin/invites", { email });
+      toast.success(
+        res.data.existing_user
+          ? "Invite sent. They already have an account and will confirm with their password."
+          : "Invite sent",
+      );
       setEmail("");
       load();
     } catch (err) {

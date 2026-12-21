@@ -6,6 +6,7 @@ import {
   Bars3Icon,
   BuildingStorefrontIcon,
   CubeIcon,
+  ShoppingBagIcon,
   Squares2X2Icon,
   UserPlusIcon,
   XMarkIcon,
@@ -18,6 +19,7 @@ const NAV = {
   vendor: [
     { to: "/vendor/dashboard", label: "Dashboard", icon: Squares2X2Icon, end: true },
     { to: "/vendor/products", label: "My products", icon: CubeIcon },
+    { to: "/vendor/orders", label: "Orders", icon: ShoppingBagIcon },
     { to: "/vendor/shop", label: "My shop", icon: BuildingStorefrontIcon },
   ],
   admin: [

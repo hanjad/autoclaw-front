@@ -1,4 +1,13 @@
 @import "tailwindcss";
+
+button,
+a {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
 /* 
 :root {
   --text: #6b6375;
