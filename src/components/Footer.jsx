@@ -8,7 +8,10 @@ const Footer = () => {
 
         {/* BRAND */}
         <div>
-          <h2 className="text-2xl font-bold text-white">Autoclaw</h2>
+          <div className="flex items-center gap-3">
+            <img src="/logo.png" alt="" className="h-10 w-10" />
+            <h2 className="text-2xl font-bold text-white">Autoclaw</h2>
+          </div>
           <p className="mt-4 text-sm text-gray-400">
             Nigeria’s trusted marketplace for genuine auto parts.
           </p>

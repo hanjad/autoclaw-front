@@ -230,6 +230,7 @@ export default function AdminShops() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [openId, setOpenId] = useState(null);
   const requestIdRef = useRef(0);
   const tabListRef = useRef(null);
@@ -268,6 +269,7 @@ export default function AdminShops() {
   const load = useCallback(async () => {
     const requestId = ++requestIdRef.current;
     setLoading(true);
+    setLoadFailed(false);
     try {
       const res = await api.get("/api/admin/shops", {
         params: { status, q: q || undefined, page, per_page: 15 },
@@ -281,6 +283,7 @@ export default function AdminShops() {
     } catch (err) {
       if (requestId !== requestIdRef.current) return;
       console.error(err);
+      setLoadFailed(true);
       toast.error("Could not load shops", { id: "load-shops" });
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
@@ -348,6 +351,11 @@ export default function AdminShops() {
 
         {loading ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+        ) : loadFailed ? (
+          <div className="flex items-center gap-3 text-sm">
+            <p className="text-rose-600">Could not load shops.</p>
+            <button type="button" onClick={() => loadRef.current()} className="text-indigo-600 underline">Try again</button>
+          </div>
         ) : shops.length === 0 ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">No shops here.</p>
         ) : (
@@ -397,7 +405,7 @@ export default function AdminShops() {
           </ul>
         )}
 
-        {meta.last_page > 1 && (
+        {!loading && !loadFailed && meta.last_page > 1 && (
           <div className="flex items-center gap-4 text-sm">
             <button
               type="button"

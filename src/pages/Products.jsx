@@ -157,7 +157,7 @@ const Products = () => {
           </div>
         )}
 
-        {meta.last_page > 1 && (
+        {status === "ready" && meta.last_page > 1 && (
           <div className="flex items-center gap-4 text-sm">
             <button
               onClick={() => goToPage(meta.current_page - 1)}
