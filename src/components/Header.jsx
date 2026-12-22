@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Dialog, DialogPanel } from "@headlessui/react";
 import { Bars3Icon, ShoppingCartIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Link } from "react-router-dom";
-import SearchForm from "./SearchForm";
 import UserMenu, { UserMenuContent } from "./UserMenu";
 import useAuthUser from "../useAuthUser";
 import useCart from "../context/useCart";
@@ -33,13 +32,10 @@ export default function Header() {
 
   return (
       <header className="sticky top-0 z-50 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-        <nav aria-label="Main" className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 lg:px-8">
+        <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3 lg:px-8">
           <Brand />
 
-          {/* Full-width second row on phones */}
-          <SearchForm id="header-search" className="order-last w-full lg:order-none lg:w-auto lg:flex-1" />
-
-          <div className="hidden items-center gap-6 lg:flex">
+          <div className="ml-auto hidden items-center gap-6 lg:flex">
             {links.map((l) => (
                 <Link key={l.to} to={l.to} className={linkCls}>
                   {l.label}
