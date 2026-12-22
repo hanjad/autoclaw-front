@@ -82,6 +82,7 @@ const Checkout = () => {
     try {
       const res = await api.post("/api/checkout", {
         ...form,
+
         items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
       });
       if (requestInFlight.current === requestId) requestInFlight.current = null;

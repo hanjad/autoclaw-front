@@ -42,7 +42,7 @@ const ProductCard = ({
         <div className="relative aspect-[4/3] bg-white">
           <img
             className={clsx(
-              "h-full w-full object-contain p-5",
+              "h-64 w-full object-contain p-5",
               soldOut && "opacity-40",
             )}
             src={product_image || Placeholder}
