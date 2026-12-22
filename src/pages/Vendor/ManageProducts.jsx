@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import SidebarLayout from "../../components/SidebarLayout";
@@ -13,7 +13,7 @@ const getUser = () => {
 };
 
 const inputCls =
-  "w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
+    "w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
 
 const naira = (n) => `₦${Number(n ?? 0).toLocaleString("en-NG")}`;
 
@@ -97,92 +97,92 @@ const DiscountPanel = ({ product, onClose, onChanged }) => {
   };
 
   const err = (key) =>
-    errors[key] && <p className="mt-1 text-xs text-rose-600">{errors[key][0]}</p>;
+      errors[key] && <p className="mt-1 text-xs text-rose-600">{errors[key][0]}</p>;
 
   return (
-    <form
-      onSubmit={save}
-      className="mt-3 grid gap-3 rounded-xl bg-gray-50 p-4 dark:bg-gray-900/40 sm:grid-cols-2"
-    >
-      <div>
-        <label className="mb-1 block text-xs font-medium">Type</label>
-        <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls}>
-          <option value="percent">Percentage off</option>
-          <option value="fixed">Amount off (₦)</option>
-        </select>
-        {err("type")}
-      </div>
+      <form
+          onSubmit={save}
+          className="mt-3 grid gap-3 rounded-xl bg-gray-50 p-4 dark:bg-gray-900/40 sm:grid-cols-2"
+      >
+        <div>
+          <label className="mb-1 block text-xs font-medium">Type</label>
+          <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls}>
+            <option value="percent">Percentage off</option>
+            <option value="fixed">Amount off (₦)</option>
+          </select>
+          {err("type")}
+        </div>
 
-      <div>
-        <label className="mb-1 block text-xs font-medium">
-          {type === "percent" ? "Percent (1-99)" : "Amount (₦)"}
-        </label>
-        <input
-          type="number"
-          min={1}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          required
-          className={inputCls}
-        />
-        {err("value")}
-      </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium">
+            {type === "percent" ? "Percent (1-99)" : "Amount (₦)"}
+          </label>
+          <input
+              type="number"
+              min={1}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              required
+              className={inputCls}
+          />
+          {err("value")}
+        </div>
 
-      <div>
-        <label className="mb-1 block text-xs font-medium">Starts (optional)</label>
-        <input
-          type="datetime-local"
-          value={startsAt}
-          onChange={(e) => setStartsAt(e.target.value)}
-          className={inputCls}
-        />
-        {err("starts_at")}
-      </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium">Starts (optional)</label>
+          <input
+              type="datetime-local"
+              value={startsAt}
+              onChange={(e) => setStartsAt(e.target.value)}
+              className={inputCls}
+          />
+          {err("starts_at")}
+        </div>
 
-      <div>
-        <label className="mb-1 block text-xs font-medium">Ends (optional)</label>
-        <input
-          type="datetime-local"
-          value={endsAt}
-          onChange={(e) => setEndsAt(e.target.value)}
-          className={inputCls}
-        />
-        {err("ends_at")}
-      </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium">Ends (optional)</label>
+          <input
+              type="datetime-local"
+              value={endsAt}
+              onChange={(e) => setEndsAt(e.target.value)}
+              className={inputCls}
+          />
+          {err("ends_at")}
+        </div>
 
-      <p className="text-xs text-gray-600 dark:text-gray-400 sm:col-span-2">
-        {preview !== null
-          ? `Customers will pay ${naira(preview)} instead of ${naira(product.initial_price)}.`
-          : `Regular price: ${naira(product.initial_price)}. Leave the dates empty to start now and run until you remove it.`}
-      </p>
+        <p className="text-xs text-gray-600 dark:text-gray-400 sm:col-span-2">
+          {preview !== null
+              ? `Customers will pay ${naira(preview)} instead of ${naira(product.initial_price)}.`
+              : `Regular price: ${naira(product.initial_price)}. Leave the dates empty to start now and run until you remove it.`}
+        </p>
 
-      <div className="flex flex-wrap gap-3 sm:col-span-2">
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-        >
-          Save discount
-        </button>
-        {d && (
+        <div className="flex flex-wrap gap-3 sm:col-span-2">
           <button
-            type="button"
-            onClick={remove}
-            disabled={busy}
-            className="rounded-lg border border-rose-300 px-3 py-1.5 text-sm text-rose-600 disabled:opacity-60 dark:border-rose-800"
+              type="submit"
+              disabled={busy}
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
           >
-            Remove discount
+            Save discount
           </button>
-        )}
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-700"
-        >
-          Close
-        </button>
-      </div>
-    </form>
+          {d && (
+              <button
+                  type="button"
+                  onClick={remove}
+                  disabled={busy}
+                  className="rounded-lg border border-rose-300 px-3 py-1.5 text-sm text-rose-600 disabled:opacity-60 dark:border-rose-800"
+              >
+                Remove discount
+              </button>
+          )}
+          <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-700"
+          >
+            Close
+          </button>
+        </div>
+      </form>
   );
 };
 
@@ -196,6 +196,8 @@ const ManageProducts = () => {
   const [editingId, setEditingId] = useState(null);
   const [discountId, setDiscountId] = useState(null);
   const [form, setForm] = useState(emptyForm);
+  const [loadedStock, setLoadedStock] = useState(""); // stock as it was when editing started
+  const editSession = useRef(0); // changes whenever the form is reset or another edit starts
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [fileKey, setFileKey] = useState(0); // resets the file input
@@ -227,9 +229,9 @@ const ManageProducts = () => {
   useEffect(() => {
     if (!ok) return;
     api
-      .get("/api/products/categories")
-      .then((res) => setCategories(res.data.categories))
-      .catch(() => {});
+        .get("/api/products/categories")
+        .then((res) => setCategories(res.data.categories))
+        .catch(() => {});
   }, [ok]);
 
   const onChange = (e) => {
@@ -238,6 +240,7 @@ const ManageProducts = () => {
   };
 
   const reset = () => {
+    editSession.current += 1;
     setForm(emptyForm);
     setEditingId(null);
     setErrors({});
@@ -245,7 +248,9 @@ const ManageProducts = () => {
   };
 
   const startEdit = (p) => {
+    editSession.current += 1;
     setEditingId(p.id);
+    setLoadedStock(String(p.stock));
     setErrors({});
     setForm({
       name: p.name,
@@ -264,6 +269,7 @@ const ManageProducts = () => {
     e.preventDefault();
     setBusy(true);
     setErrors({});
+    const session = editSession.current;
 
     const data = new FormData();
     Object.entries(form).forEach(([key, value]) => {
@@ -272,6 +278,9 @@ const ManageProducts = () => {
 
     try {
       if (editingId) {
+        // Only send stock if the vendor changed it, with the value they started from
+        if (Number(form.stock) === Number(loadedStock)) data.delete("stock");
+        else data.append("expected_stock", loadedStock);
         // PHP can't read multipart PUT, so spoof the method
         data.append("_method", "PUT");
         await api.post(`/api/products/${editingId}`, data);
@@ -280,11 +289,21 @@ const ManageProducts = () => {
         await api.post("/api/products", data);
         toast.success("Product created");
       }
-      reset();
+      // Don't wipe a different edit the vendor opened while this one was saving
+      if (session === editSession.current) reset();
       load();
     } catch (err) {
       const res = err.response;
-      if (res?.status === 422 && res.data?.errors) setErrors(res.data.errors);
+      const sameSession = session === editSession.current;
+      if (sameSession && res?.status === 422 && res.data?.errors) setErrors(res.data.errors);
+      if (res?.status === 409 && res.data?.current_stock !== undefined) {
+        if (sameSession) {
+          const current = String(res.data.current_stock);
+          setLoadedStock(current);
+          setForm((f) => ({ ...f, stock: current }));
+        }
+        load();
+      }
       toast.error(res?.data?.message || "Could not save product");
     } finally {
       setBusy(false);
@@ -306,192 +325,192 @@ const ManageProducts = () => {
   if (!ok) return null;
 
   const field = (name, label, props = {}) => (
-    <div>
-      <label htmlFor={name} className="mb-1 block text-sm font-medium">
-        {label}
-      </label>
-      <input
-        id={name}
-        name={name}
-        value={form[name]}
-        onChange={onChange}
-        className={inputCls}
-        {...props}
-      />
-      {errors[name] && <p className="mt-1 text-xs text-rose-600">{errors[name][0]}</p>}
-    </div>
+      <div>
+        <label htmlFor={name} className="mb-1 block text-sm font-medium">
+          {label}
+        </label>
+        <input
+            id={name}
+            name={name}
+            value={form[name]}
+            onChange={onChange}
+            className={inputCls}
+            {...props}
+        />
+        {errors[name] && <p className="mt-1 text-xs text-rose-600">{errors[name][0]}</p>}
+      </div>
   );
 
   return (
-    <SidebarLayout>
-      <div className="max-w-4xl space-y-10">
-        <section className="space-y-4">
-          <h1 className="text-2xl font-semibold">
-            {editingId ? "Edit product" : "Add a product"}
-          </h1>
+      <SidebarLayout>
+        <div className="max-w-4xl space-y-10">
+          <section className="space-y-4">
+            <h1 className="text-2xl font-semibold">
+              {editingId ? "Edit product" : "Add a product"}
+            </h1>
 
-          <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">{field("name", "Name", { required: true })}</div>
-            {field("brand", "Brand", { required: true })}
-            <div>
-              {field("category", "Category", { required: true, list: "category-list" })}
-              <datalist id="category-list">
-                {categories.map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
-            </div>
-            {field("initial_price", "Price (₦)", { type: "number", min: 0, required: true })}
-            {field("stock", "Stock", { type: "number", min: 0, required: true })}
+            <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">{field("name", "Name", { required: true })}</div>
+              {field("brand", "Brand", { required: true })}
+              <div>
+                {field("category", "Category", { required: true, list: "category-list" })}
+                <datalist id="category-list">
+                  {categories.map((c) => (
+                      <option key={c} value={c} />
+                  ))}
+                </datalist>
+              </div>
+              {field("initial_price", "Price (₦)", { type: "number", min: 0, required: true })}
+              {field("stock", "Stock", { type: "number", min: 0, required: true })}
 
-            <div className="sm:col-span-2">
-              <label htmlFor="image" className="mb-1 block text-sm font-medium">
-                Image {editingId && "(leave empty to keep current)"}
-              </label>
-              <input
-                key={fileKey}
-                id="image"
-                name="image"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={onChange}
-                className="block w-full text-sm"
-              />
-              {errors.image && <p className="mt-1 text-xs text-rose-600">{errors.image[0]}</p>}
-            </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="image" className="mb-1 block text-sm font-medium">
+                  Image {editingId && "(leave empty to keep current)"}
+                </label>
+                <input
+                    key={fileKey}
+                    id="image"
+                    name="image"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={onChange}
+                    className="block w-full text-sm"
+                />
+                {errors.image && <p className="mt-1 text-xs text-rose-600">{errors.image[0]}</p>}
+              </div>
 
-            <div className="sm:col-span-2">
-              <label htmlFor="description" className="mb-1 block text-sm font-medium">
-                Description
-              </label>
-              <textarea
-                id="description"
-                name="description"
-                rows={3}
-                value={form.description}
-                onChange={onChange}
-                required
-                className={inputCls}
-              />
-              {errors.description && (
-                <p className="mt-1 text-xs text-rose-600">{errors.description[0]}</p>
-              )}
-            </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="description" className="mb-1 block text-sm font-medium">
+                  Description
+                </label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows={3}
+                    value={form.description}
+                    onChange={onChange}
+                    required
+                    className={inputCls}
+                />
+                {errors.description && (
+                    <p className="mt-1 text-xs text-rose-600">{errors.description[0]}</p>
+                )}
+              </div>
 
-            <div className="flex gap-3 sm:col-span-2">
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-              >
-                {busy ? "Saving..." : editingId ? "Save changes" : "Add product"}
-              </button>
-              {editingId && (
+              <div className="flex gap-3 sm:col-span-2">
                 <button
-                  type="button"
-                  onClick={reset}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-700"
+                    type="submit"
+                    disabled={busy}
+                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
                 >
-                  Cancel
+                  {busy ? "Saving..." : editingId ? "Save changes" : "Add product"}
                 </button>
-              )}
-            </div>
-          </form>
-        </section>
+                {editingId && (
+                    <button
+                        type="button"
+                        onClick={reset}
+                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm dark:border-gray-700"
+                    >
+                      Cancel
+                    </button>
+                )}
+              </div>
+            </form>
+          </section>
 
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Your products</h2>
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold">Your products</h2>
 
-          {products.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-gray-400">No products yet.</p>
-          ) : (
-            <ul className="divide-y divide-gray-200 rounded-2xl border border-gray-300 dark:divide-gray-700 dark:border-gray-700">
-              {products.map((p) => {
-                const status = p.discount && STATUS_LABEL[p.discount.status];
+            {products.length === 0 ? (
+                <p className="text-sm text-gray-500 dark:text-gray-400">No products yet.</p>
+            ) : (
+                <ul className="divide-y divide-gray-200 rounded-2xl border border-gray-300 dark:divide-gray-700 dark:border-gray-700">
+                  {products.map((p) => {
+                    const status = p.discount && STATUS_LABEL[p.discount.status];
 
-                return (
-                  <li key={p.id} className="p-3 text-sm">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{p.name}</p>
-                        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500 dark:text-gray-400">
-                          <span>{p.brand}</span>
-                          <span>{p.stock} in stock</span>
-                          <span>
+                    return (
+                        <li key={p.id} className="p-3 text-sm">
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="truncate font-medium">{p.name}</p>
+                              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500 dark:text-gray-400">
+                                <span>{p.brand}</span>
+                                <span>{p.stock} in stock</span>
+                                <span>
                             {naira(p.selling_price)}
-                            {p.discount_percent > 0 && (
-                              <>
-                                {" "}
-                                <del>{naira(p.initial_price)}</del>
-                              </>
-                            )}
+                                  {p.discount_percent > 0 && (
+                                      <>
+                                        {" "}
+                                        <del>{naira(p.initial_price)}</del>
+                                      </>
+                                  )}
                           </span>
-                          {status && (
-                            <span className={`rounded-full px-2 py-0.5 font-medium ${status.cls}`}>
+                                {status && (
+                                    <span className={`rounded-full px-2 py-0.5 font-medium ${status.cls}`}>
                               {status.text}
-                              {p.discount.status === "active" && p.discount_percent > 0 && ` -${p.discount_percent}%`}
+                                      {p.discount.status === "active" && p.discount_percent > 0 && ` -${p.discount_percent}%`}
                             </span>
+                                )}
+                              </p>
+                            </div>
+
+                            <div className="flex shrink-0 gap-4">
+                              <button onClick={() => startEdit(p)} className="text-indigo-600 hover:underline">
+                                Edit
+                              </button>
+                              <button
+                                  onClick={() => setDiscountId(discountId === p.id ? null : p.id)}
+                                  className="text-indigo-600 hover:underline"
+                              >
+                                Discount
+                              </button>
+                              <button onClick={() => remove(p)} className="text-rose-600 hover:underline">
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+
+                          {discountId === p.id && (
+                              <DiscountPanel
+                                  key={`${p.id}-${p.discount?.status}-${p.discount?.value}`}
+                                  product={p}
+                                  onClose={() => setDiscountId(null)}
+                                  onChanged={() => {
+                                    setDiscountId(null);
+                                    load();
+                                  }}
+                              />
                           )}
-                        </p>
-                      </div>
+                        </li>
+                    );
+                  })}
+                </ul>
+            )}
 
-                      <div className="flex shrink-0 gap-4">
-                        <button onClick={() => startEdit(p)} className="text-indigo-600 hover:underline">
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => setDiscountId(discountId === p.id ? null : p.id)}
-                          className="text-indigo-600 hover:underline"
-                        >
-                          Discount
-                        </button>
-                        <button onClick={() => remove(p)} className="text-rose-600 hover:underline">
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-
-                    {discountId === p.id && (
-                      <DiscountPanel
-                        key={`${p.id}-${p.discount?.status}-${p.discount?.value}`}
-                        product={p}
-                        onClose={() => setDiscountId(null)}
-                        onChanged={() => {
-                          setDiscountId(null);
-                          load();
-                        }}
-                      />
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-
-          {meta.last_page > 1 && (
-            <div className="flex items-center gap-4 text-sm">
-              <button
-                onClick={() => setPage((n) => n - 1)}
-                disabled={meta.current_page <= 1}
-                className="rounded-lg border border-gray-300 px-3 py-1 disabled:opacity-40 dark:border-gray-700"
-              >
-                Previous
-              </button>
-              <span>
+            {meta.last_page > 1 && (
+                <div className="flex items-center gap-4 text-sm">
+                  <button
+                      onClick={() => setPage((n) => n - 1)}
+                      disabled={meta.current_page <= 1}
+                      className="rounded-lg border border-gray-300 px-3 py-1 disabled:opacity-40 dark:border-gray-700"
+                  >
+                    Previous
+                  </button>
+                  <span>
                 Page {meta.current_page} of {meta.last_page}
               </span>
-              <button
-                onClick={() => setPage((n) => n + 1)}
-                disabled={meta.current_page >= meta.last_page}
-                className="rounded-lg border border-gray-300 px-3 py-1 disabled:opacity-40 dark:border-gray-700"
-              >
-                Next
-              </button>
-            </div>
-          )}
-        </section>
-      </div>
-    </SidebarLayout>
+                  <button
+                      onClick={() => setPage((n) => n + 1)}
+                      disabled={meta.current_page >= meta.last_page}
+                      className="rounded-lg border border-gray-300 px-3 py-1 disabled:opacity-40 dark:border-gray-700"
+                  >
+                    Next
+                  </button>
+                </div>
+            )}
+          </section>
+        </div>
+      </SidebarLayout>
   );
 };
 
