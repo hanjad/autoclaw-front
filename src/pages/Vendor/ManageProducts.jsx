@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import SidebarLayout from "../../components/SidebarLayout";
@@ -197,6 +197,7 @@ const ManageProducts = () => {
   const [discountId, setDiscountId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [loadedStock, setLoadedStock] = useState(""); // stock as it was when editing started
+  const editSession = useRef(0); // changes whenever the form is reset or another edit starts
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [fileKey, setFileKey] = useState(0); // resets the file input
@@ -239,6 +240,7 @@ const ManageProducts = () => {
   };
 
   const reset = () => {
+    editSession.current += 1;
     setForm(emptyForm);
     setEditingId(null);
     setErrors({});
@@ -246,6 +248,7 @@ const ManageProducts = () => {
   };
 
   const startEdit = (p) => {
+    editSession.current += 1;
     setEditingId(p.id);
     setLoadedStock(String(p.stock));
     setErrors({});
@@ -266,6 +269,7 @@ const ManageProducts = () => {
     e.preventDefault();
     setBusy(true);
     setErrors({});
+    const session = editSession.current;
 
     const data = new FormData();
     Object.entries(form).forEach(([key, value]) => {
@@ -275,7 +279,7 @@ const ManageProducts = () => {
     try {
       if (editingId) {
         // Only send stock if the vendor changed it, with the value they started from
-        if (form.stock === loadedStock) data.delete("stock");
+        if (Number(form.stock) === Number(loadedStock)) data.delete("stock");
         else data.append("expected_stock", loadedStock);
         // PHP can't read multipart PUT, so spoof the method
         data.append("_method", "PUT");
@@ -285,15 +289,19 @@ const ManageProducts = () => {
         await api.post("/api/products", data);
         toast.success("Product created");
       }
-      reset();
+      // Don't wipe a different edit the vendor opened while this one was saving
+      if (session === editSession.current) reset();
       load();
     } catch (err) {
       const res = err.response;
-      if (res?.status === 422 && res.data?.errors) setErrors(res.data.errors);
+      const sameSession = session === editSession.current;
+      if (sameSession && res?.status === 422 && res.data?.errors) setErrors(res.data.errors);
       if (res?.status === 409 && res.data?.current_stock !== undefined) {
-        const current = String(res.data.current_stock);
-        setLoadedStock(current);
-        setForm((f) => ({ ...f, stock: current }));
+        if (sameSession) {
+          const current = String(res.data.current_stock);
+          setLoadedStock(current);
+          setForm((f) => ({ ...f, stock: current }));
+        }
         load();
       }
       toast.error(res?.data?.message || "Could not save product");
