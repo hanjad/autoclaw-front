@@ -4,7 +4,7 @@ import Footer from "../components/Footer";
 import Category from "../sections/Category";
 import Products from "../sections/Products";
 import Hero from "../sections/Hero";
-import SellerCta from "../sections/SellerCta";
+import SellerCta from "../sections/sellerCta";
 
 function Home() {
     return (
