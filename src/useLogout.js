@@ -9,13 +9,13 @@ export default function useLogout() {
   const navigate = useNavigate();
 
   return useCallback(async () => {
+    clearAuth();
+    toast.success("Logged out");
     try {
       await api.post("/api/logout", null, { skipAuthRedirect: true });
     } catch {
       // the token may already be expired; we sign out locally either way
     }
-    clearAuth();
-    toast.success("Logged out");
     navigate("/");
   }, [navigate]);
 }
