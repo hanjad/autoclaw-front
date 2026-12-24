@@ -13,6 +13,7 @@ import AdminInvites from "./pages/Admin/Invites";
 import VendorDashboard from "./pages/Vendor/Dashboard";
 import VendorProducts from "./pages/Vendor/ManageProducts";
 import AdminShops from "./pages/Admin/Shops";
+import AdminOrders from "./pages/Admin/Orders";
 import VendorShop from "./pages/Vendor/Shop";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
@@ -55,6 +56,7 @@ function App() {
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/invites" element={<AdminInvites />} />
           <Route path="/admin/shops" element={<AdminShops />} />
+          <Route path="/admin/orders" element={<AdminOrders />} />
           <Route path="/admin/accept-invite" element={<AcceptInvite />} />
           <Route path="/vendor/dashboard" element={<VendorDashboard />} />
           <Route path="/vendor/products" element={<VendorProducts />} />
