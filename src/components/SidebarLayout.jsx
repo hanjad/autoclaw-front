@@ -25,6 +25,7 @@ const NAV = {
   admin: [
     { to: "/admin/dashboard", label: "Dashboard", icon: Squares2X2Icon, end: true },
     { to: "/admin/shops", label: "Shops", icon: BuildingStorefrontIcon },
+    { to: "/admin/orders", label: "Orders", icon: ShoppingBagIcon },
     { to: "/admin/invites", label: "Invite admins", icon: UserPlusIcon },
   ],
 };
