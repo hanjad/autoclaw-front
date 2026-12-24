@@ -9,7 +9,7 @@ import SellerCta from "../sections/sellerCta";
 function Home() {
     return (
         <div className="min-h-screen bg-white dark:bg-gray-900">
-            <Header />
+            <Header />  
             <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                 <Hero />
                 <Category />

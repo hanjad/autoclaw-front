@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
 import Header from "../components/Header";
 import useRequireRole from "../useRequireRole";
 import api from "../api";
@@ -12,6 +13,13 @@ const STATUS = {
   paid: ["Paid", "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"],
   cancelled: ["Cancelled", "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300"],
   needs_refund: ["Refund due", "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300"],
+};
+
+const ITEM_STATE = {
+  pending: "Waiting for the seller to ship",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled, refund due",
 };
 
 const when = (iso) =>
@@ -41,6 +49,22 @@ const Orders = () => {
       active = false;
     };
   }, [user, page, ownerKey, attempt]);
+
+  const [busyId, setBusyId] = useState(null);
+
+  const received = async (order, item) => {
+    if (!window.confirm(`Confirm that you received ${item.product_name}?`)) return;
+    setBusyId(item.id);
+    try {
+      const res = await api.post(`/api/orders/${order.reference}/items/${item.id}/received`);
+      setResult((r) => ({ ...r, orders: r.orders.map((o) => (o.id === order.id ? res.data.data : o)) }));
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not update the order");
+      if (err.response?.status === 409) setAttempt((n) => n + 1);
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   if (!user) return null;
 
@@ -84,12 +108,32 @@ const Orders = () => {
 
                 <ul className="mt-3 space-y-1">
                   {order.items.map((item) => (
-                    <li key={item.id} className="flex justify-between gap-3">
-                      <span className="min-w-0 truncate">
-                        {item.quantity} × {item.product_name}
-                        {item.shop && <span className="text-gray-500 dark:text-gray-400"> from {item.shop}</span>}
-                      </span>
-                      <span className="flex-none">{naira(item.line_total)}</span>
+                    <li key={item.id}>
+                      <div className="flex justify-between gap-3">
+                        <span className="min-w-0 truncate">
+                          {item.quantity} × {item.product_name}
+                          {item.shop && <span className="text-gray-500 dark:text-gray-400"> from {item.shop}</span>}
+                        </span>
+                        <span className="flex-none">{naira(item.line_total)}</span>
+                      </div>
+                      {order.status === "paid" && (
+                        <div className="mt-1 flex items-center justify-between gap-3 text-xs text-gray-500 dark:text-gray-400">
+                          <span>
+                            {ITEM_STATE[item.fulfillment_status]}
+                            {item.cancel_reason && `: ${item.cancel_reason}`}
+                          </span>
+                          {item.fulfillment_status === "shipped" && (
+                            <button
+                              type="button"
+                              disabled={busyId !== null}
+                              onClick={() => received(order, item)}
+                              className="font-semibold text-indigo-600 underline disabled:opacity-50 dark:text-indigo-400"
+                            >
+                              I received this
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
