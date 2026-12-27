@@ -430,9 +430,9 @@ const ManageProducts = () => {
 
                     return (
                         <li key={p.id} className="p-3 text-sm">
-                          <div className="flex items-center justify-between gap-3">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                             <div className="min-w-0">
-                              <p className="truncate font-medium">{p.name}</p>
+                              <p className="line-clamp-2 font-medium">{p.name}</p>
                               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500 dark:text-gray-400">
                                 <span>{p.brand}</span>
                                 <span>{p.stock} in stock</span>

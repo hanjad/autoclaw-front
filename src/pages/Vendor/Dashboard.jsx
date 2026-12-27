@@ -118,7 +118,7 @@ export default function VendorDashboard() {
               )}
             </section>
 
-            <section className="grid gap-4 sm:grid-cols-2">
+            <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Link
                 to="/vendor/products"
                 className="rounded-xl border border-gray-200 p-5 hover:border-gray-400 dark:border-gray-700 dark:hover:border-gray-500"

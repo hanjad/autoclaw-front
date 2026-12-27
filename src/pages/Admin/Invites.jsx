@@ -95,7 +95,7 @@ const Invites = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@example.com"
               required
-              className="flex-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="min-w-0 flex-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <button
               type="submit"
@@ -117,7 +117,7 @@ const Invites = () => {
             <ul className="divide-y divide-gray-200 dark:divide-gray-700 rounded-2xl border border-gray-300 dark:border-gray-700">
               {invites.map((i) => (
                 <li key={i.id} className="flex items-center justify-between gap-3 p-3 text-sm">
-                  <div>
+                  <div className="min-w-0 break-words">
                     <p className="font-medium">{i.email}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400">
                       Expires {new Date(i.expires_at).toLocaleString()}
@@ -126,7 +126,7 @@ const Invites = () => {
                   </div>
                   <button
                     onClick={() => revoke(i.id)}
-                    className="text-rose-600 hover:underline"
+                    className="flex-none text-rose-600 hover:underline"
                   >
                     Revoke
                   </button>
