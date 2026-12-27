@@ -141,7 +141,7 @@ const Checkout = () => {
         )}
 
         {user && items.length > 0 && (
-          <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem]">
+          <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <form onSubmit={submit} className="space-y-4">
               <h2 className="text-lg font-semibold">Delivery details</h2>
 

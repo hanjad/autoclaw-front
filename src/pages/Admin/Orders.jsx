@@ -156,7 +156,7 @@ const AdminOrders = () => {
       ) : (
         <ul className="space-y-4">
           {result.orders.map((order) => (
-            <li key={order.id} className="rounded-lg border border-gray-200 bg-white p-4 text-left dark:border-gray-700 dark:bg-gray-800">
+            <li key={order.id} className="[overflow-wrap:anywhere] rounded-lg border border-gray-200 bg-white p-4 text-left dark:border-gray-700 dark:bg-gray-800">
               <div className="flex flex-wrap justify-between gap-2">
                 <p className="break-all font-semibold">{order.reference}</p>
                 <p className="text-sm">

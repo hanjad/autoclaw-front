@@ -30,13 +30,13 @@ const Cart = () => {
             </Link>
           </div>
         ) : (
-          <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_20rem]">
+          <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <ul className="divide-y divide-gray-200 rounded-xl border border-gray-200 dark:divide-gray-700 dark:border-gray-700">
               {items.map((item) => (
-                <li key={item.id} className="flex gap-4 p-4">
+                <li key={item.id} className="flex gap-3 p-3 sm:gap-4 sm:p-4">
                   <Link
                     to={`/product/${item.id}`}
-                    className="size-20 flex-none overflow-hidden rounded-lg bg-white"
+                    className="size-16 flex-none sm:size-20 overflow-hidden rounded-lg bg-white"
                   >
                     <img
                       src={item.image || Placeholder}
@@ -67,7 +67,7 @@ const Cart = () => {
                       </p>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -90,7 +90,7 @@ const Cart = () => {
                         >
                           <PlusIcon aria-hidden="true" className="size-4" />
                         </button>
-                        <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
+                        <span className="ml-2 hidden text-xs sm:inline text-gray-500 dark:text-gray-400">
                           {naira(item.price)} each
                         </span>
                       </div>
