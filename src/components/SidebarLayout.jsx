@@ -7,6 +7,7 @@ import {
   BuildingStorefrontIcon,
   CubeIcon,
   ShoppingBagIcon,
+  BanknotesIcon,
   Squares2X2Icon,
   UserPlusIcon,
   XMarkIcon,
@@ -26,6 +27,7 @@ const NAV = {
     { to: "/admin/dashboard", label: "Dashboard", icon: Squares2X2Icon, end: true },
     { to: "/admin/shops", label: "Shops", icon: BuildingStorefrontIcon },
     { to: "/admin/orders", label: "Orders", icon: ShoppingBagIcon },
+    { to: "/admin/payouts", label: "Payouts", icon: BanknotesIcon },
     { to: "/admin/invites", label: "Invite admins", icon: UserPlusIcon },
   ],
 };
